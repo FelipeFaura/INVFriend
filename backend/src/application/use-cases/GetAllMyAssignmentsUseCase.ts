@@ -24,6 +24,7 @@ export interface MyAssignmentSummaryDTO {
   /** Group name */
   groupName: string;
   /** Group budget limit */
+  currency?: string;
   budgetLimit: number;
   /** User ID who receives the gift */
   receiverId: string;
@@ -72,6 +73,7 @@ export class GetAllMyAssignmentsUseCase {
         assignmentId: assignment.id,
         groupId: assignment.groupId,
         groupName: group.name,
+        ...(group.currency ? { currency: group.currency } : {}),
         budgetLimit: group.budgetLimit,
         receiverId: assignment.receiverId,
         createdAt: assignment.createdAt,

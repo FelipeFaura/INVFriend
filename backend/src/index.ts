@@ -13,6 +13,8 @@ import { FirebaseUserRepository } from "./adapters/persistence/FirebaseUserRepos
 
 dotenv.config();
 
+import { invitationRoutes } from "./adapters/http/routes/invitationRoutes";
+
 const app = express();
 
 // Initialize repositories
@@ -31,6 +33,7 @@ app.get("/health", (_req, res) => {
 });
 
 // API Routes
+app.use("/api/invitations", invitationRoutes);
 app.use(
   "/api/groups",
   createGroupRoutes(groupRepository, assignmentRepository, userRepository),

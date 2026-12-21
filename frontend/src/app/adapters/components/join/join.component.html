@@ -1,0 +1,12 @@
+<article class="card">
+  <img src="assets/logo.png" width="72" height="72" alt="INVFriend">
+  @if (busy) { <p role="status">{{ 'dashboardLoading' | translate }}</p> }
+  @else if (error) { <p role="alert">{{ error | translate }}</p> }
+  @else {
+    <p>{{ 'inviteTo' | translate }}</p>
+    <h1>{{ name }}</h1>
+    @if (!signedIn) { <p>{{ 'inviteLogin' | translate }}</p> }
+    <button class="btn btn--primary" (click)="join()">{{ 'joinNow' | translate }}</button>
+  }
+  <a routerLink="/groups">{{ 'groupDetailBackToGroups' | translate }}</a>
+</article>

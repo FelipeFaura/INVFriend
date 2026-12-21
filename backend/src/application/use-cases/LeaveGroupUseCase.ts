@@ -50,7 +50,7 @@ export class LeaveGroupUseCase {
     }
 
     const updatedGroup = group.removeMember(requesterId);
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
 
     return toResponseDTO(updatedGroup);
   }

@@ -174,6 +174,7 @@ describe("GroupCreateComponent", () => {
       component.form.setValue({
         name: "Test Group",
         description: "A test description",
+        currency: "EUR",
         budgetLimit: 50,
       });
     });
@@ -187,6 +188,7 @@ describe("GroupCreateComponent", () => {
       expect(mockGroupService.createGroup).toHaveBeenCalledWith({
         name: "Test Group",
         description: "A test description",
+        currency: "EUR",
         budgetLimit: 50,
       });
     }));
@@ -243,6 +245,7 @@ describe("GroupCreateComponent", () => {
       component.form.setValue({
         name: "",
         description: "",
+        currency: "EUR",
         budgetLimit: null,
       });
 
@@ -256,6 +259,7 @@ describe("GroupCreateComponent", () => {
       component.form.setValue({
         name: "  Test Group  ",
         description: "  Description  ",
+        currency: "EUR",
         budgetLimit: 50,
       });
 
@@ -265,6 +269,7 @@ describe("GroupCreateComponent", () => {
       expect(mockGroupService.createGroup).toHaveBeenCalledWith({
         name: "Test Group",
         description: "Description",
+        currency: "EUR",
         budgetLimit: 50,
       });
     }));
@@ -274,6 +279,7 @@ describe("GroupCreateComponent", () => {
       component.form.setValue({
         name: "Test Group",
         description: "",
+        currency: "EUR",
         budgetLimit: 50,
       });
 
@@ -283,6 +289,7 @@ describe("GroupCreateComponent", () => {
       expect(mockGroupService.createGroup).toHaveBeenCalledWith({
         name: "Test Group",
         description: undefined,
+        currency: "EUR",
         budgetLimit: 50,
       });
     }));

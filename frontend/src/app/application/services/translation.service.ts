@@ -17,7 +17,21 @@ export class TranslationService {
     return this.lang$.getValue();
   }
 
-  setLanguage(lang: Language): void {
+  constructor() {
+    this.currentLang$.subscribe(lang => document.documentElement.lang = lang);
+  }
+
+  get preference(): Language | 'auto' {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === 'en' || stored === 'es' ? stored : 'auto';
+  }
+
+  setLanguage(lang: Language | 'auto'): void {
+    if (lang === 'auto') {
+      localStorage.removeItem(STORAGE_KEY);
+      this.lang$.next(this.loadPersistedLang());
+      return;
+    }
     localStorage.setItem(STORAGE_KEY, lang);
     this.lang$.next(lang);
   }
@@ -27,7 +41,12 @@ export class TranslationService {
   }
 
   private loadPersistedLang(): Language {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === 'en' || stored === 'es' ? stored : 'en';
+    const preference = this.preference;
+    if (preference !== 'auto') return preference;
+    for (const locale of navigator.languages || [navigator.language]) {
+      const lang = locale.toLowerCase().split('-')[0];
+      if (lang === 'en' || lang === 'es') return lang;
+    }
+    return 'en';
   }
 }

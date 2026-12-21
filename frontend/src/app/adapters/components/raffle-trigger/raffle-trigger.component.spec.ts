@@ -1,3 +1,4 @@
+import { TranslatePipe } from "../../pipes/translate.pipe";
 import {
   ComponentFixture,
   TestBed,
@@ -36,11 +37,13 @@ describe("RaffleTriggerComponent", () => {
   };
 
   beforeEach(async () => {
+    spyOnProperty(navigator, "languages").and.returnValue(["en-US"]);
     mockRaffleService = jasmine.createSpyObj("RaffleHttpService", [
       "performRaffle",
     ]);
 
     await TestBed.configureTestingModule({
+      imports: [TranslatePipe],
       declarations: [RaffleTriggerComponent],
       providers: [{ provide: RaffleHttpService, useValue: mockRaffleService }],
     }).compileComponents();

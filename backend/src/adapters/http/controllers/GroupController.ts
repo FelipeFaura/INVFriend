@@ -35,6 +35,11 @@ import {
 import { UserNotFoundError } from "../../../domain/errors/AuthErrors";
 import { AuthenticatedRequest } from "../middleware/authMiddleware";
 
+function validCurrency(value: unknown): boolean {
+  return value === undefined || (typeof value === "string" &&
+    ["EUR", "USD", "GBP", "MXN", "ARS", "COP", "CLP", "PEN"].includes(value));
+}
+
 export class GroupController {
   private createGroupUseCase: CreateGroupUseCase;
   private getGroupDetailsUseCase: GetGroupDetailsUseCase;
@@ -86,11 +91,17 @@ export class GroupController {
       }
 
       const { name, budgetLimit, description } = req.body;
+      const { currency } = req.body;
+      if (!validCurrency(currency)) {
+        res.status(400).json({ code: "INVALID_CURRENCY" });
+        return;
+      }
 
       const result = await this.createGroupUseCase.execute({
         name,
         adminId: req.user.uid,
         budgetLimit,
+        currency,
         description,
       });
 
@@ -168,10 +179,15 @@ export class GroupController {
 
       const { id } = req.params;
       const { name, description, budgetLimit } = req.body;
+      const { currency } = req.body;
+      if (!validCurrency(currency)) {
+        res.status(400).json({ code: "INVALID_CURRENCY" });
+        return;
+      }
 
       const result = await this.updateGroupUseCase.execute(
         id,
-        { name, description, budgetLimit },
+        { name, description, budgetLimit, currency },
         req.user.uid,
       );
 

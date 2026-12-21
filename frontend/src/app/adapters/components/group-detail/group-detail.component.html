@@ -56,12 +56,12 @@
   <!-- Group Content (only shown for accepted members) -->
   <div *ngIf="!isPendingMember && group && !isLoading && !error" class="group-content-inner">
     <!-- Back Navigation -->
-    <nav class="page-nav" aria-label="Breadcrumb">
-      <button 
-        class="btn btn--link page-nav__back" 
-        (click)="goBack()" 
+    <nav class="page-nav">
+      <button
+        class="btn btn--link page-nav__back"
+        (click)="goBack()"
         data-testid="back-btn"
-        aria-label="Go back to groups list">
+       >
         ← {{ 'groupDetailBackToGroups' | translate }}
       </button>
     </nav>
@@ -83,7 +83,7 @@
                 <span aria-hidden="true">👥</span>
                 {{ group.members.length }} {{ group.members.length === 1 ? ('groupDetailMember' | translate) : ('groupDetailMembers' | translate) }}
               </span>
-              <span 
+              <span
                 class="badge"
                 [class.badge--success]="group.raffleStatus === 'completed'"
                 [class.badge--warning]="group.raffleStatus === 'pending'">
@@ -92,56 +92,98 @@
             </div>
           </div>
           <div *ngIf="isAdmin" class="group-header__actions">
-            <button 
-              class="btn btn--icon" 
-              (click)="editGroup()" 
-              title="Edit group"
-              aria-label="Edit group settings"
-              data-testid="edit-btn">
+            <button
+              class="btn btn--icon"
+              (click)="editGroup()"
+              [attr.aria-label]="'editTitle' | translate" data-testid="edit-btn">
               ✏️
             </button>
-            <button 
-              class="btn btn--icon btn--icon-danger" 
-              (click)="confirmDelete()" 
-              title="Delete group"
-              aria-label="Delete this group"
-              data-testid="delete-btn">
-              🗑️
-            </button>
+
           </div>
           <div *ngIf="canLeave" class="group-header__actions">
             <button
               class="btn btn--danger btn--sm"
               (click)="confirmLeave()"
               data-testid="leave-btn"
-              aria-label="Leave this group">
-              Leave Group
+             >
+              {{ 'leaveGroup' | translate }}
             </button>
           </div>
         </div>
-        
+
         <div class="group-info">
           <div class="group-info__item">
-            <span class="group-info__label">Budget</span>
-            <span class="group-info__value">${{ group.budgetLimit }}</span>
+            <span class="group-info__label">{{ 'dashboardBudget' | translate }}</span>
+            <span class="group-info__value">{{ group.budgetLimit }} {{ group.currency }}</span>
           </div>
           <div class="group-info__item">
-            <span class="group-info__label">Created</span>
+            <span class="group-info__label">{{ 'createdLabel' | translate }}</span>
             <span class="group-info__value">{{ formatDate(group.createdAt) }}</span>
           </div>
         </div>
       </div>
     </article>
 
-    <!-- Group Status Section -->
-    <app-group-status [group]="group"></app-group-status>
-
+    <div class="group-columns">
+    <div>
+    <!-- Members Section -->
+    <section class="card members-card">
+      <header class="card__header members-card__header">
+        <h2 class="card__title">{{ 'participants' | translate }} ({{ group.members.length }})</h2>
+        <button
+          *ngIf="isAdmin && group.raffleStatus === 'pending'"
+          class="btn btn--primary btn--sm"
+          (click)="openAddMemberModal()"
+          data-testid="add-member-btn"
+         >
+          + {{ 'inviteShort' | translate }}
+        </button>
+      </header>
+      <div class="card__body members-card__body">
+        @if (isAdmin && group.pendingMembers?.length) {
+          <p>{{ 'groupListPendingInvitations' | translate }} · {{ group.pendingMembers?.length }}</p>
+        }
+        <ul class="members-list" data-testid="members-list" role="list">
+          <li
+            *ngFor="let memberId of group.members"
+            class="member-item"
+            [attr.data-testid]="'member-' + memberId">
+            <div class="member-item__avatar" aria-hidden="true">
+              <img
+                *ngIf="getMemberPhotoUrl(memberId)"
+                [src]="getMemberPhotoUrl(memberId)!"
+                [alt]="getMemberDisplayName(memberId)"
+                class="member-item__photo" (error)="memberPhotos.set(memberId, null)" referrerpolicy="no-referrer">
+              <span *ngIf="!getMemberPhotoUrl(memberId)">
+                {{ getMemberDisplayName(memberId).charAt(0).toUpperCase() }}
+              </span>
+            </div>
+            <div class="member-item__info">
+              <span class="member-item__name">{{ getMemberDisplayName(memberId) }} @if (currentUserId === memberId) { ({{ 'youLabel' | translate }}) }</span>
+              <span *ngIf="isMemberAdmin(memberId)" class="badge badge--primary member-item__badge">
+                <span aria-hidden="true">👑</span> Admin
+              </span>
+            </div>
+            <button
+              *ngIf="isAdmin && !isMemberAdmin(memberId)"
+              class="btn btn--sm btn--link member-item__remove"
+              (click)="confirmRemoveMember(memberId)"
+              [attr.data-testid]="'remove-' + memberId"
+              [attr.aria-label]="('removeLabel' | translate) + ' ' + getMemberDisplayName(memberId)">
+              {{ 'removeLabel' | translate }}
+            </button>
+          </li>
+        </ul>
+      </div>
+    </section>
+    </div>
+    <div>
     <!-- Secret Santa Reveal (shown to all members when raffle completed) -->
     <app-secret-santa-reveal [group]="group"></app-secret-santa-reveal>
 
     <!-- Raffle Trigger (admin only) -->
-    <app-raffle-trigger 
-      [group]="group" 
+    <app-raffle-trigger
+      [group]="group"
       [isAdmin]="isAdmin"
       (raffleCompleted)="onRaffleCompleted()">
     </app-raffle-trigger>
@@ -152,95 +194,50 @@
     <!-- Description Section -->
     <section *ngIf="group.description" class="card description-card">
       <header class="card__header">
-        <h2 class="card__title">Description</h2>
+        <h2 class="card__title">{{ 'groupCreateDescriptionLabel' | translate }}</h2>
       </header>
       <div class="card__body">
         <p class="description-text">{{ group.description }}</p>
       </div>
     </section>
 
-    <!-- Members Section -->
-    <section class="card members-card">
-      <header class="card__header members-card__header">
-        <h2 class="card__title">Members ({{ group.members.length }})</h2>
-        <button 
-          *ngIf="isAdmin" 
-          class="btn btn--primary btn--sm"
-          (click)="openAddMemberModal()"
-          data-testid="add-member-btn"
-          aria-label="Add a new member to this group">
-          + Add Member
-        </button>
-      </header>
-      <div class="card__body members-card__body">
-        <ul class="members-list" data-testid="members-list" role="list">
-          <li 
-            *ngFor="let memberId of group.members" 
-            class="member-item"
-            [attr.data-testid]="'member-' + memberId">
-            <div class="member-item__avatar" aria-hidden="true">
-              <img
-                *ngIf="getMemberPhotoUrl(memberId)"
-                [src]="getMemberPhotoUrl(memberId)!"
-                [alt]="getMemberDisplayName(memberId)"
-                class="member-item__photo">
-              <span *ngIf="!getMemberPhotoUrl(memberId)">
-                {{ getMemberDisplayName(memberId).charAt(0).toUpperCase() }}
-              </span>
-            </div>
-            <div class="member-item__info">
-              <span class="member-item__name">{{ getMemberDisplayName(memberId) }}</span>
-              <span *ngIf="isMemberAdmin(memberId)" class="badge badge--primary member-item__badge">
-                <span aria-hidden="true">👑</span> Admin
-              </span>
-            </div>
-            <button 
-              *ngIf="isAdmin && !isMemberAdmin(memberId)"
-              class="btn btn--sm btn--danger member-item__remove"
-              (click)="confirmRemoveMember(memberId)"
-              [attr.data-testid]="'remove-' + memberId"
-              [attr.aria-label]="'Remove ' + getMemberDisplayName(memberId) + ' from group'">
-              Remove
-            </button>
-          </li>
-        </ul>
-      </div>
-    </section>
+    </div>
+    </div>
   </div><!-- end group-content-inner -->
   </div><!-- end group-content -->
 
   <!-- Delete Confirmation Modal -->
-  <div 
-    *ngIf="showDeleteConfirm" 
-    class="modal-backdrop" 
+  <div
+    *ngIf="showDeleteConfirm"
+    class="modal-backdrop"
     data-testid="delete-modal"
     role="dialog"
     aria-modal="true"
     aria-labelledby="delete-modal-title">
     <div class="modal modal--sm">
       <header class="modal__header">
-        <h3 id="delete-modal-title" class="modal__title">Delete Group</h3>
+        <h3 id="delete-modal-title" class="modal__title">{{ 'deleteGroup' | translate }}</h3>
       </header>
       <div class="modal__body">
-        <p>Are you sure you want to delete "<strong>{{ group?.name }}</strong>"?</p>
-        <p class="modal__warning">This action cannot be undone.</p>
+        <p>{{ 'deleteQuery' | translate }} "<strong>{{ group?.name }}</strong>"?</p>
+        <p class="modal__warning">{{ 'noUndo' | translate }}</p>
       </div>
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="cancelDelete()"
           [disabled]="isProcessing"
           data-testid="cancel-delete-btn">
-          Cancel
+          {{ 'groupCreateCancel' | translate }}
         </button>
-        <button 
-          class="btn btn--danger" 
+        <button
+          class="btn btn--danger"
           [class.btn--loading]="isProcessing"
           (click)="deleteGroup()"
           [disabled]="isProcessing"
           data-testid="confirm-delete-btn">
           <span *ngIf="isProcessing" class="btn__spinner" aria-hidden="true"></span>
-          {{ isProcessing ? 'Deleting...' : 'Delete' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'deleteGroup') | translate }}
         </button>
       </footer>
     </div>
@@ -256,11 +253,11 @@
     aria-labelledby="leave-modal-title">
     <div class="modal modal--sm">
       <header class="modal__header">
-        <h3 id="leave-modal-title" class="modal__title">Leave Group</h3>
+        <h3 id="leave-modal-title" class="modal__title">{{ 'leaveGroup' | translate }}</h3>
       </header>
       <div class="modal__body">
-        <p>Are you sure you want to leave "<strong>{{ group?.name }}</strong>"?</p>
-        <p class="modal__warning">You will lose access to this group.</p>
+        <p>{{ 'leaveQuery' | translate }} "<strong>{{ group?.name }}</strong>"?</p>
+        <p class="modal__warning">{{ 'loseAccess' | translate }}</p>
       </div>
       <footer class="modal__footer">
         <button
@@ -268,7 +265,7 @@
           (click)="cancelLeave()"
           [disabled]="isProcessing"
           data-testid="cancel-leave-btn">
-          Cancel
+          {{ 'groupCreateCancel' | translate }}
         </button>
         <button
           class="btn btn--danger"
@@ -277,23 +274,23 @@
           [disabled]="isProcessing"
           data-testid="confirm-leave-btn">
           <span *ngIf="isProcessing" class="btn__spinner" aria-hidden="true"></span>
-          {{ isProcessing ? 'Leaving...' : 'Leave Group' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'leaveGroup') | translate }}
         </button>
       </footer>
     </div>
   </div>
 
   <!-- Add Member Modal -->
-  <div 
-    *ngIf="showAddMemberModal" 
-    class="modal-backdrop" 
+  <div
+    *ngIf="showAddMemberModal"
+    class="modal-backdrop"
     data-testid="add-member-modal"
     role="dialog"
     aria-modal="true"
     aria-labelledby="add-member-modal-title">
     <div class="modal modal--sm">
       <header class="modal__header">
-        <h3 id="add-member-modal-title" class="modal__title">Add Member</h3>
+        <h3 id="add-member-modal-title" class="modal__title">{{ 'inviteTitle' | translate }}</h3>
       </header>
       <div class="modal__body">
         <div *ngIf="actionError" class="alert alert--error modal-alert" role="alert">
@@ -301,85 +298,86 @@
           <span class="alert__content">{{ actionError }}</span>
         </div>
         <div class="form-group">
-          <label for="memberEmail" class="form-group__label">Email</label>
-          <input 
-            type="email" 
+          <app-share-invite *ngIf="group" [groupId]="group.id"></app-share-invite>
+          <label for="memberEmail"  class="form-group__label">{{ 'loginEmailLabel' | translate }}</label>
+          <input
+            type="email"
             id="memberEmail"
             [(ngModel)]="newMemberEmail"
-            placeholder="Enter member's email"
+            placeholder="nombre@example.com"
             class="form-input"
             data-testid="member-email-input"
             aria-describedby="memberEmail-hint"
           />
-          <span id="memberEmail-hint" class="form-hint">The user must be registered in INVFriend</span>
+          <span id="memberEmail-hint" class="form-hint">{{ 'inviteRegistered' | translate }}</span>
         </div>
       </div>
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="closeAddMemberModal()"
           [disabled]="isProcessing">
-          Cancel
+          {{ 'groupCreateCancel' | translate }}
         </button>
-        <button 
-          class="btn btn--primary" 
+        <button
+          class="btn btn--primary"
           [class.btn--loading]="isProcessing"
           (click)="addMember()"
           [disabled]="isProcessing || !newMemberEmail.trim()"
           data-testid="confirm-add-btn">
           <span *ngIf="isProcessing" class="btn__spinner" aria-hidden="true"></span>
-          {{ isProcessing ? 'Adding...' : 'Add Member' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'inviteEmail') | translate }}
         </button>
       </footer>
     </div>
   </div>
 
   <!-- Remove Member Confirmation Modal -->
-  <div 
-    *ngIf="showRemoveMemberConfirm" 
-    class="modal-backdrop" 
+  <div
+    *ngIf="showRemoveMemberConfirm"
+    class="modal-backdrop"
     data-testid="remove-member-modal"
     role="dialog"
     aria-modal="true"
     aria-labelledby="remove-member-modal-title">
     <div class="modal modal--sm">
       <header class="modal__header">
-        <h3 id="remove-member-modal-title" class="modal__title">Remove Member</h3>
+        <h3 id="remove-member-modal-title" class="modal__title">{{ 'removeTitle' | translate }}</h3>
       </header>
       <div class="modal__body">
-        <p>Are you sure you want to remove this member from the group?</p>
+        <p>{{ 'removeQuery' | translate }}</p>
       </div>
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="cancelRemoveMember()"
           [disabled]="isProcessing">
-          Cancel
+          {{ 'groupCreateCancel' | translate }}
         </button>
-        <button 
-          class="btn btn--danger" 
+        <button
+          class="btn btn--danger"
           [class.btn--loading]="isProcessing"
           (click)="removeMember()"
           [disabled]="isProcessing"
           data-testid="confirm-remove-btn">
           <span *ngIf="isProcessing" class="btn__spinner" aria-hidden="true"></span>
-          {{ isProcessing ? 'Removing...' : 'Remove' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'removeLabel') | translate }}
         </button>
       </footer>
     </div>
   </div>
 
   <!-- Edit Group Modal -->
-  <div 
-    *ngIf="showEditModal" 
-    class="modal-backdrop" 
+  <div
+    *ngIf="showEditModal"
+    class="modal-backdrop"
     data-testid="edit-group-modal"
     role="dialog"
     aria-modal="true"
     aria-labelledby="edit-group-modal-title">
     <div class="modal">
       <header class="modal__header">
-        <h3 id="edit-group-modal-title" class="modal__title">Edit Group</h3>
+        <h3 id="edit-group-modal-title" class="modal__title">{{ 'editTitle' | translate }}</h3>
       </header>
       <div class="modal__body">
         <div *ngIf="actionError" class="alert alert--error modal-alert" role="alert">
@@ -388,9 +386,9 @@
         </div>
 
         <div class="form-group">
-          <label for="editGroupName" class="form-group__label">Group Name</label>
-          <input 
-            type="text" 
+          <label for="editGroupName" class="form-group__label">{{ 'groupCreateNameLabel' | translate }}</label>
+          <input
+            type="text"
             id="editGroupName"
             [(ngModel)]="editForm.name"
             class="form-input"
@@ -402,8 +400,8 @@
         </div>
 
         <div class="form-group">
-          <label for="editGroupDescription" class="form-group__label">Description</label>
-          <textarea 
+          <label for="editGroupDescription" class="form-group__label">{{ 'groupCreateDescriptionLabel' | translate }}</label>
+          <textarea
             id="editGroupDescription"
             [(ngModel)]="editForm.description"
             class="form-input form-textarea"
@@ -413,9 +411,16 @@
         </div>
 
         <div class="form-group">
-          <label for="editGroupBudget" class="form-group__label">Budget Limit ($)</label>
-          <input 
-            type="number" 
+          <label for="currency" class="form-group__label">{{ 'currencyLabel' | translate }}</label>
+          <select class="form-input" id="currency" [(ngModel)]="editForm.currency">
+            <option [ngValue]="undefined" disabled>{{ 'currencyUnset' | translate }}</option>
+            @for (currency of currencies; track currency) { <option [value]="currency">{{ currency }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editGroupBudget" class="form-group__label">{{ 'budgetLabel' | translate }}</label>
+          <input
+            type="number"
             id="editGroupBudget"
             [(ngModel)]="editForm.budgetLimit"
             class="form-input"
@@ -423,22 +428,24 @@
             min="1"
           />
         </div>
+        <button class="btn btn--link danger-zone" data-testid="delete-btn" [disabled]="isProcessing"
+          (click)="closeEditModal(); confirmDelete()">{{ 'deleteGroup' | translate }}</button>
       </div>
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="closeEditModal()"
           [disabled]="isProcessing">
-          Cancel
+          {{ 'groupCreateCancel' | translate }}
         </button>
-        <button 
-          class="btn btn--primary" 
+        <button
+          class="btn btn--primary"
           [class.btn--loading]="isProcessing"
           (click)="saveGroupChanges()"
           [disabled]="isProcessing"
           data-testid="save-group-btn">
           <span *ngIf="isProcessing" class="btn__spinner" aria-hidden="true"></span>
-          {{ isProcessing ? 'Saving...' : 'Save Changes' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'profileSave') | translate }}
         </button>
       </footer>
     </div>

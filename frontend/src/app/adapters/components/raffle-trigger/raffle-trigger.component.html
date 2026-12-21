@@ -1,18 +1,8 @@
 <div class="raffle-trigger" *ngIf="isAdmin">
-  <!-- Member Count Info -->
-  <div class="member-info">
-    <span class="member-count">
-      <strong>{{ memberCount }}</strong> members in group
-    </span>
-    <span class="min-requirement" *ngIf="!hasEnoughMembers">
-      ({{ MIN_MEMBERS }} required)
-    </span>
-  </div>
-
   <!-- Raffle Already Completed -->
   <div class="raffle-completed" *ngIf="isRaffleCompleted && state === 'idle'">
-    <span class="completed-badge"><span aria-hidden="true">✓</span> Raffle Completed</span>
-    <span class="completed-info">Assignments have been made</span>
+    <span class="completed-badge"><span aria-hidden="true">✓</span> {{ 'groupDetailRaffleComplete' | translate }}</span>
+    <span class="completed-info">{{ 'drawDone' | translate }}</span>
   </div>
 
   <!-- Idle State - Show Trigger Button -->
@@ -22,45 +12,50 @@
       [disabled]="isButtonDisabled"
       (click)="showConfirmation()"
       data-testid="raffle-trigger-btn"
-      aria-label="Perform Secret Santa raffle"
+
     >
-      <span aria-hidden="true">🎲</span> Perform Raffle
+      <span aria-hidden="true">🎲</span> {{ 'drawNow' | translate }}
     </button>
 
     <p class="warning-text" *ngIf="!hasEnoughMembers">
-      Add more members to perform the raffle
+      {{ 'drawMin' | translate }}
     </p>
   </ng-container>
 
   <!-- Confirmation Dialog -->
-  <div 
-    class="confirmation-dialog" 
+  <div
+    class="confirmation-dialog"
     *ngIf="state === 'confirm'"
     role="alertdialog"
     aria-modal="true"
     aria-labelledby="confirm-raffle-title"
     aria-describedby="confirm-raffle-desc">
     <div class="dialog-content">
-      <h4 id="confirm-raffle-title"><span aria-hidden="true">⚠️</span> Confirm Raffle</h4>
+      <h4 id="confirm-raffle-title"><span aria-hidden="true">⚠️</span> {{ 'drawConfirm' | translate }}</h4>
       <p id="confirm-raffle-desc">
-        You are about to perform the Secret Santa raffle for
-        <strong>{{ memberCount }}</strong> members.
+        {{ 'participants' | translate }} · <strong>{{ memberCount }}</strong>
+        @for (person of group?.memberDetails; track person.id) {
+          <br>{{ person.name }}
+        }
+        @if (group?.pendingMembers?.length) {
+          <br>{{ 'drawWarning' | translate }} ({{ group?.pendingMembers?.length }})
+        }
       </p>
-      <p class="warning">This action cannot be undone!</p>
+      <p class="warning">{{ 'noUndo' | translate }}</p>
       <div class="dialog-actions">
         <button
           class="btn btn-secondary"
           (click)="cancelRaffle()"
           data-testid="cancel-raffle-btn"
         >
-          Cancel
+          {{ 'groupCreateCancel' | translate }}
         </button>
         <button
           class="btn btn-danger"
           (click)="confirmRaffle()"
           data-testid="confirm-raffle-btn"
         >
-          Yes, Perform Raffle
+          {{ 'drawYes' | translate }}
         </button>
       </div>
     </div>
@@ -69,18 +64,18 @@
   <!-- Processing State -->
   <div class="processing" *ngIf="state === 'processing'" aria-live="polite" aria-busy="true">
     <div class="spinner" aria-hidden="true"></div>
-    <span>Performing raffle...</span>
+    <span>{{ 'drawWait' | translate }}</span>
   </div>
 
   <!-- Success State -->
   <div class="success-message" *ngIf="state === 'success'" role="status" aria-live="polite">
     <span class="success-icon" aria-hidden="true">🎉</span>
-    <h4>Raffle Complete!</h4>
+    <h4>{{ 'groupDetailRaffleComplete' | translate }}</h4>
     <p>
-      {{ raffleResult?.assignmentCount }} assignments have been made.
+      {{ raffleResult?.assignmentCount }} {{ 'drawCount' | translate }}
     </p>
     <p class="success-info">
-      Each member can now see who they need to give a gift to!
+      {{ 'drawSuccess' | translate }}
     </p>
   </div>
 
@@ -93,7 +88,7 @@
       (click)="resetState()"
       data-testid="retry-btn"
     >
-      Try Again
+      {{ 'groupListTryAgain' | translate }}
     </button>
   </div>
 </div>

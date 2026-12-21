@@ -2,14 +2,25 @@
   <!-- Page Header -->
   <header class="page-header">
     <h1>{{ 'groupListTitle' | translate }}</h1>
-    <button 
-      class="btn btn--primary" 
+    <button
+      class="btn btn--primary"
       (click)="navigateToCreate()"
       data-testid="create-group-btn"
-      aria-label="Create a new group">
+      >
       + {{ 'groupListCreate' | translate }}
     </button>
+    <button class="btn btn--secondary" (click)="showJoin = !showJoin" [attr.aria-expanded]="showJoin">
+      {{ 'joinCode' | translate }}
+    </button>
   </header>
+  @if (showJoin) {
+    <form class="join-form card" (ngSubmit)="preview()">
+      <label for="code">{{ 'inviteCode' | translate }}</label>
+      <input id="code" class="form-input" name="code" [(ngModel)]="code" maxlength="12"
+        placeholder="ABCD 2345" autocapitalize="characters" autocomplete="off">
+      <button class="btn btn--primary" [disabled]="!validCode">{{ 'invitePreview' | translate }}</button>
+    </form>
+  }
 
   <!-- Search -->
   <div class="search-container">
@@ -40,8 +51,8 @@
   </div>
 
   <!-- Empty State -->
-  <div 
-    *ngIf="!isLoading && !error && groups.length === 0" 
+  <div
+    *ngIf="!isLoading && !error && groups.length === 0"
     class="empty-state"
     data-testid="empty-state">
     <span class="empty-state__icon" aria-hidden="true">📭</span>
@@ -55,12 +66,12 @@
   </div>
 
   <!-- No Results State -->
-  <div 
-    *ngIf="!isLoading && !error && groups.length > 0 && filteredGroups.length === 0" 
+  <div
+    *ngIf="!isLoading && !error && groups.length > 0 && filteredGroups.length === 0"
     class="empty-state empty-state--compact"
     data-testid="no-results">
     <span class="empty-state__icon" aria-hidden="true">🔍</span>
-    <p class="empty-state__description">No groups match "{{ searchTerm }}"</p>
+    <p class="empty-state__description">{{ 'noResults' | translate }} "{{ searchTerm }}"</p>
   </div>
 
   <!-- Pending Invitations -->
@@ -74,14 +85,14 @@
         *ngFor="let group of pendingGroups"
         class="card card--pending"
         [attr.data-testid]="'pending-card-' + group.id"
-        [attr.aria-label]="'Pending invitation to: ' + group.name">
+        >
         <header class="card__header">
           <span class="badge badge--warning">{{ 'groupListPending' | translate }}</span>
           <h3 class="card__title">{{ group.name }}</h3>
         </header>
         <div class="card__body">
           <p class="pending-card__description">{{ 'groupListInvitedDescription' | translate }}</p>
-          <p class="pending-card__budget">{{ group.memberCount }} {{ group.memberCount === 1 ? 'member' : 'members' }}</p>
+          <p class="pending-card__budget">{{ group.memberCount }} {{ (group.memberCount === 1 ? 'groupDetailMember' : 'groupDetailMembers') | translate }}</p>
         </div>
         <footer class="card__footer pending-card__actions">
           <button
@@ -89,7 +100,7 @@
             (click)="rejectInvitation(group.id, $event)"
             [disabled]="isProcessing[group.id]"
             [attr.data-testid]="'reject-' + group.id"
-            aria-label="Reject invitation">
+            >
             {{ isProcessing[group.id] ? ('groupListRejecting' | translate) : ('groupListReject' | translate) }}
           </button>
           <button
@@ -97,7 +108,7 @@
             (click)="acceptInvitation(group.id, $event)"
             [disabled]="isProcessing[group.id]"
             [attr.data-testid]="'accept-' + group.id"
-            aria-label="Accept invitation">
+            >
             {{ isProcessing[group.id] ? ('groupListAccepting' | translate) : ('groupListAccept' | translate) }}
           </button>
         </footer>
@@ -106,8 +117,8 @@
   </section>
 
   <!-- Group Cards Grid -->
-  <div 
-    *ngIf="!isLoading && !error && acceptedGroups.length > 0" 
+  <div
+    *ngIf="!isLoading && !error && acceptedGroups.length > 0"
     class="card-grid"
     data-testid="groups-list">
     <article
@@ -117,27 +128,27 @@
       (keydown.enter)="navigateToGroup(group.id)"
       [attr.tabindex]="0"
       [attr.data-testid]="'group-card-' + group.id"
-      [attr.aria-label]="'Group: ' + group.name + ', ' + group.memberCount + ' members, ' + getStatusLabel(group.raffleStatus)">
-      
+      >
+
       <header class="card__header">
-        <span *ngIf="group.isAdmin" class="admin-badge" title="You are the admin">
+        <span *ngIf="group.isAdmin" class="admin-badge" >
           <span aria-hidden="true">👑</span>
           <span class="sr-only">Admin</span>
         </span>
         <h3 class="card__title">{{ group.name }}</h3>
       </header>
-      
+
       <div class="card__body">
         <div class="group-meta">
           <span class="group-meta__members">
-            {{ group.memberCount }} {{ group.memberCount === 1 ? 'member' : 'members' }}
+            {{ group.memberCount }} {{ (group.memberCount === 1 ? 'groupDetailMember' : 'groupDetailMembers') | translate }}
           </span>
           <span class="group-meta__separator" aria-hidden="true">•</span>
-          <span 
-            class="badge" 
+          <span
+            class="badge"
             [class.badge--success]="group.raffleStatus === 'completed'"
             [class.badge--warning]="group.raffleStatus === 'pending'">
-            {{ getStatusLabel(group.raffleStatus) }}
+            {{ (group.raffleStatus === 'pending' ? 'groupDetailRafflePending' : 'groupDetailRaffleComplete') | translate }}
           </span>
         </div>
       </div>

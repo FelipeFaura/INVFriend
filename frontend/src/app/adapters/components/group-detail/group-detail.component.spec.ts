@@ -41,6 +41,7 @@ describe("GroupDetailComponent", () => {
   };
 
   beforeEach(async () => {
+    spyOnProperty(navigator, "languages").and.returnValue(["en-US"]);
     mockGroupService = jasmine.createSpyObj("GroupHttpService", [
       "getGroupById",
       "deleteGroup",
@@ -135,7 +136,8 @@ describe("GroupDetailComponent", () => {
 
     it("should display group info", () => {
       const infoSection = fixture.nativeElement.querySelector(".group-info");
-      expect(infoSection.textContent).toContain("$50");
+      expect(infoSection.textContent).toContain("50");
+      expect(infoSection.textContent).not.toContain("$");
     });
 
     it("should display description", () => {
@@ -180,6 +182,9 @@ describe("GroupDetailComponent", () => {
     });
 
     it("should show delete button for admin", () => {
+      expect(fixture.nativeElement.querySelector('[data-testid="delete-btn"]')).toBeNull();
+      fixture.nativeElement.querySelector('[data-testid="edit-btn"]').click();
+      fixture.detectChanges();
       const deleteBtn = fixture.nativeElement.querySelector(
         '[data-testid="delete-btn"]',
       );
@@ -257,6 +262,9 @@ describe("GroupDetailComponent", () => {
     }));
 
     it("should show confirmation modal on delete click", () => {
+      expect(fixture.nativeElement.querySelector('[data-testid="delete-btn"]')).toBeNull();
+      fixture.nativeElement.querySelector('[data-testid="edit-btn"]').click();
+      fixture.detectChanges();
       const deleteBtn = fixture.nativeElement.querySelector(
         '[data-testid="delete-btn"]',
       );

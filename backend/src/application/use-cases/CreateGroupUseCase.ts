@@ -17,6 +17,7 @@ function toResponseDTO(group: Group): GroupResponseDTO {
     adminId: group.adminId,
     members: [...group.members],
     pendingMembers: [...group.pendingMembers],
+    ...(group.currency ? { currency: group.currency } : {}),
     budgetLimit: group.budgetLimit,
     raffleStatus: group.raffleStatus,
     raffleDate: group.raffleDate,
@@ -51,6 +52,7 @@ export class CreateGroupUseCase {
       dto.adminId,
       dto.budgetLimit,
       dto.description,
+      dto.currency,
     );
 
     // Persist the group

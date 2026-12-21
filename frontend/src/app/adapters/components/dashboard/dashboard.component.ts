@@ -1,3 +1,6 @@
+import { GroupHttpService } from "../../services/group-http.service";
+import { GroupSummary } from "../../../domain/models/group.model";
+import { RouterLink } from "@angular/router";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router } from "@angular/router";
@@ -23,13 +26,14 @@ interface AssignmentWithProfile {
 @Component({
   selector: "app-dashboard",
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, RouterLink],
   templateUrl: "./dashboard.component.html",
   styleUrls: ["./dashboard.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   currentUser$ = this.authService.currentUser$;
+  groups?: GroupSummary[];
   loading = true;
   assignments: MyAssignmentSummary[] = [];
   assignmentsWithProfiles: AssignmentWithProfile[] = [];
@@ -41,10 +45,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private readonly assignmentService: AssignmentHttpService,
     private readonly userService: UserHttpService,
     private readonly router: Router,
+    private readonly groupService: GroupHttpService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
+    this.groupService.getGroups().pipe(takeUntil(this.destroy$)).subscribe({
+      next: groups => { this.groups = groups; this.cdr.markForCheck(); },
+      error: () => { this.cdr.markForCheck(); },
+    });
     this.authService.currentUser$
       .pipe(
         filter((user) => user !== null),

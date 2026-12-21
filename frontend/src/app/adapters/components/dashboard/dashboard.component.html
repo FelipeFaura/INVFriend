@@ -33,17 +33,24 @@
           <div class="assignment-card__info">
             <p class="assignment-card__name">{{ item.profile?.name || 'Loading...' }}</p>
             <p class="assignment-card__group">{{ item.assignment.groupName }}</p>
-            <p class="assignment-card__budget">{{ 'dashboardBudget' | translate }}: ${{ item.assignment.budgetLimit }}</p>
+            <p class="assignment-card__budget">{{ 'dashboardBudget' | translate }}: {{ item.assignment.budgetLimit }} {{ item.assignment.currency }}</p>
           </div>
           <span class="assignment-card__arrow" aria-hidden="true">→</span>
         </article>
       </div>
     </section>
 
-    <!-- Empty state -->
-    <section *ngIf="!loading && assignments.length === 0" class="dashboard-empty">
-      <p>{{ 'dashboardNoAssignments' | translate }}</p>
-      <p>{{ 'dashboardNoAssignmentsDesc' | translate }}</p>
+    <section class="home-groups">
+      <a routerLink="/groups" class="btn btn--secondary">
+        {{ (groups?.length === 0 ? 'createJoin' : 'openGroups') | translate }} →
+      </a>
+      @for (group of groups; track group.id) {
+        <a class="card home-group" [routerLink]="['/groups', group.id]">
+          <strong>{{ group.name }}</strong>
+          <span>{{ group.memberCount }} {{ (group.memberCount === 1 ? 'groupDetailMember' : 'groupDetailMembers') | translate }}</span>
+          <span class="badge badge--info">{{ (group.isPending ? 'groupDetailInvitationPending' : group.raffleStatus === 'pending' ? 'groupDetailRafflePending' : 'groupDetailRaffleComplete') | translate }}</span>
+        </a>
+      }
     </section>
   </main>
 </div>

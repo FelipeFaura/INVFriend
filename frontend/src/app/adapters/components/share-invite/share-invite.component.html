@@ -1,0 +1,24 @@
+@if (busy) {
+  <span role="status">{{ 'dashboardLoading' | translate }}</span>
+} @else if (invite) {
+  <strong>{{ invite.code }}</strong>
+  <small>{{ 'inviteInfo' | translate }} {{ expiry }}</small>
+  <div>
+    <button class="btn btn--secondary" (click)="copy(invite.code)">{{ 'inviteCopy' | translate }}</button>
+    <button class="btn btn--secondary" (click)="copy(url)">{{ 'inviteLink' | translate }}</button>
+  </div>
+  @if (canShare) {
+    <button class="btn btn--primary" (click)="copy(url, true)">{{ 'inviteShare' | translate }}</button>
+  }
+  <div>
+    <button class="btn btn--link" (click)="manage('POST')">{{ 'inviteRenew' | translate }}</button>
+    <button class="btn btn--link" (click)="manage('DELETE')">{{ 'inviteOff' | translate }}</button>
+  </div>
+} @else if (!failed) {
+  <button class="btn btn--secondary" (click)="manage('POST')">{{ 'inviteNew' | translate }}</button>
+}
+@if (failed) {
+  <small role="alert">{{ 'inviteError' | translate }} {{ invite ? url : '' }}</small>
+  <button class="btn btn--link" (click)="manage('GET')">{{ 'groupListTryAgain' | translate }}</button>
+}
+@if (copied) { <small role="status">{{ 'inviteCopied' | translate }}</small> }

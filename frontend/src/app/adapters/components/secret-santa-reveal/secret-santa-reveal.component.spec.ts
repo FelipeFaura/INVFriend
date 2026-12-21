@@ -1,3 +1,4 @@
+import { TranslatePipe } from "../../pipes/translate.pipe";
 import {
   ComponentFixture,
   TestBed,
@@ -61,6 +62,7 @@ describe("SecretSantaRevealComponent", () => {
     );
 
     await TestBed.configureTestingModule({
+      imports: [TranslatePipe],
       declarations: [SecretSantaRevealComponent],
       providers: [
         { provide: RaffleHttpService, useValue: mockRaffleService },

@@ -11,6 +11,7 @@ import { RaffleStatus } from "../../domain/entities/Group";
 export interface CreateGroupDTO {
   name: string;
   adminId: string;
+  currency?: string;
   budgetLimit: number;
   description?: string;
 }
@@ -21,6 +22,7 @@ export interface CreateGroupDTO {
 export interface UpdateGroupDTO {
   name?: string;
   description?: string | null;
+  currency?: string;
   budgetLimit?: number;
 }
 
@@ -71,6 +73,7 @@ export interface GroupResponseDTO {
   adminId: string;
   members: string[];
   pendingMembers: string[];
+  currency?: string;
   budgetLimit: number;
   raffleStatus: RaffleStatus;
   raffleDate: number | null;
@@ -87,6 +90,7 @@ export interface GroupSummaryDTO {
   name: string;
   description: string | null;
   memberCount: number;
+  currency?: string;
   budgetLimit: number;
   raffleStatus: RaffleStatus;
   isAdmin: boolean;

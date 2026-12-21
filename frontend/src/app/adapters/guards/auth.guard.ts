@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import {
+  ActivatedRouteSnapshot, RouterStateSnapshot,
   CanActivate,
   CanActivateChild,
   Router,
@@ -22,15 +23,15 @@ export class AuthGuard implements CanActivate, CanActivateChild {
     private readonly router: Router,
   ) {}
 
-  canActivate(): Observable<boolean | UrlTree> | boolean | UrlTree {
-    return this.checkAuthentication();
+  canActivate(_route?: ActivatedRouteSnapshot, state?: RouterStateSnapshot): Observable<boolean | UrlTree> | boolean | UrlTree {
+    return this.checkAuthentication(state?.url ?? this.router.url);
   }
 
-  canActivateChild(): Observable<boolean | UrlTree> | boolean | UrlTree {
-    return this.checkAuthentication();
+  canActivateChild(_route?: ActivatedRouteSnapshot, state?: RouterStateSnapshot): Observable<boolean | UrlTree> | boolean | UrlTree {
+    return this.checkAuthentication(state?.url ?? this.router.url);
   }
 
-  private checkAuthentication():
+  private checkAuthentication(returnUrl: string):
     | Observable<boolean | UrlTree>
     | boolean
     | UrlTree {
@@ -48,7 +49,7 @@ export class AuthGuard implements CanActivate, CanActivateChild {
         }
         // Redirect to login with return URL
         return this.router.createUrlTree(["/login"], {
-          queryParams: { returnUrl: this.router.url },
+          queryParams: { returnUrl },
         });
       }),
     );

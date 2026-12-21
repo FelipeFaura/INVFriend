@@ -23,6 +23,21 @@ interface AssignmentDocument {
  * Firebase Firestore implementation of IAssignmentRepository
  */
 export class FirebaseAssignmentRepository implements IAssignmentRepository {
+  async completeRaffle(groupId: string, adminId: string, members: readonly string[], date: number, assignments: Assignment[]): Promise<void> {
+    const ref = db.collection("groups").doc(groupId);
+    await db.runTransaction(async tx => {
+      const group = (await tx.get(ref)).data();
+      if (!group || group.adminId !== adminId || group.raffleStatus !== "pending" ||
+          JSON.stringify(group.members) !== JSON.stringify(members)) {
+        throw new Error("Group changed. Reload before drawing.");
+      }
+      for (const assignment of assignments) {
+        tx.create(this.collection.doc(assignment.id), this.toDocument(assignment));
+      }
+      tx.update(ref, { raffleStatus: "completed", raffleDate: date, updatedAt: date, pendingMembers: [] });
+    });
+  }
+
   private readonly collection = db.collection(ASSIGNMENTS_COLLECTION);
 
   /**

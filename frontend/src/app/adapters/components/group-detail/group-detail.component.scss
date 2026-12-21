@@ -14,7 +14,7 @@
 // ===================
 
 .group-detail-page {
-  max-width: 800px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: $space-4 $space-4 $space-12;
 
@@ -300,6 +300,8 @@
   &__remove {
     flex-shrink: 0;
     margin-left: auto;
+    color: #a32035;
+    background: transparent;
   }
 }
 
@@ -345,22 +347,31 @@
   }
 
   .member-item {
-    flex-wrap: wrap;
     gap: $space-2;
-    padding: $space-3 $space-4;
-
-    &__info {
-      flex: 1 0 calc(100% - 52px);
-    }
-
-    &__remove {
-      margin-left: 52px;
-      width: calc(100% - 52px);
-    }
+    padding: $space-3;
+    &__name { white-space: normal; }
+    &__remove { padding: 8px; }
   }
 
   .group-info {
     flex-direction: column;
     gap: $space-3;
   }
+}
+
+.group-columns { display:grid; gap:16px; margin-top:16px; }
+.group-columns > div { min-width:0; display:grid; align-content:start; gap:16px; }
+.members-card__header { flex-wrap:wrap; gap:8px; }
+.member-item__name, .group-header__title { overflow-wrap:anywhere; }
+.danger-zone { color:#b42336; margin-top:16px; }
+@media(min-width:1050px) { .group-columns { grid-template-columns: 1fr 1fr; } }
+@media(max-width:767px) {
+  .group-header-card .card__body { padding:16px; }
+  .group-header { align-items:flex-start; flex-wrap:wrap; flex-direction:row; gap:8px; margin-bottom:12px; }
+  .group-header__main { flex:1 1 152px; }
+  .group-header__actions { width:auto; }
+  .group-info { flex-direction:row; }
+  .group-info { padding:10px; gap:14px; }
+  .group-info__item { flex:1; }
+  .members-card__header .card__title { font-size:1rem; }
 }

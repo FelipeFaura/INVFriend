@@ -42,7 +42,7 @@ export class AddMemberToGroupUseCase {
     const updatedGroup = group.addPendingMember(dto.userId);
 
     // Persist the changes
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
 
     return toResponseDTO(updatedGroup);
   }

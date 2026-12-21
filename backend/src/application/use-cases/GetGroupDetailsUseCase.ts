@@ -58,6 +58,7 @@ export class GetGroupDetailsUseCase {
         members: [],
         pendingMembers: [],
         memberDetails: [],
+        ...(group.currency ? { currency: group.currency } : {}),
         budgetLimit: group.budgetLimit,
         raffleStatus: group.raffleStatus,
         raffleDate: group.raffleDate,

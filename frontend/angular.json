@@ -56,6 +56,11 @@
               ],
               "outputHashing": "all"
             },
+            "local": {
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.local.ts" }
+              ]
+            },
             "development": {
               "buildOptimizer": false,
               "optimization": false,
@@ -72,6 +77,9 @@
           "configurations": {
             "production": {
               "browserTarget": "invfriend:build:production"
+            },
+            "local": {
+              "buildTarget": "invfriend:build:development,local"
             },
             "development": {
               "browserTarget": "invfriend:build:development"

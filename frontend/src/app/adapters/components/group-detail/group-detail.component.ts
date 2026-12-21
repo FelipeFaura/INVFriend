@@ -1,8 +1,10 @@
+import { currencies } from "../../../domain/models/group.model";
 /**
  * Group Detail Component
  * Display group details and manage members
  */
-import { Component, OnInit, OnDestroy } from "@angular/core";
+import { TranslationService } from "../../../application/services/translation.service";
+import { HostListener, Component, OnInit, OnDestroy } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subject } from "rxjs";
 import { takeUntil, switchMap } from "rxjs/operators";
@@ -37,11 +39,13 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
   showEditModal = false;
   memberToRemove: string | null = null;
   newMemberEmail = "";
-  editForm: { name: string; description: string; budgetLimit: number } = { name: '', description: '', budgetLimit: 0 };
+  editForm: { currency?: string; name: string; description: string; budgetLimit: number } = { name: '', description: '', budgetLimit: 0 };
   actionError: string | null = null;
   isProcessing = false;
 
   private destroy$ = new Subject<void>();
+
+  readonly currencies = currencies;
 
   constructor(
     private route: ActivatedRoute,
@@ -49,6 +53,7 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
     private groupHttpService: GroupHttpService,
     private authService: AuthApplicationService,
     private firestore: AngularFirestore,
+    private language: TranslationService,
   ) {}
 
   ngOnInit(): void {
@@ -144,6 +149,18 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
     return this.memberNames.get(memberId) || this.truncateId(memberId);
   }
 
+  @HostListener("window:focus")
+  refreshProfiles() {
+    if (!this.group || this.isLoading || this.isPendingMember || this.isProcessing) return;
+    const id = this.group.id;
+    this.groupHttpService.getGroupById(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: fresh => {
+        if (this.group?.id === id && fresh.memberDetails) this.loadMemberNames(fresh);
+      },
+      error: () => { /* Keep the last successfully loaded profiles. */ },
+    });
+  }
+
   getMemberPhotoUrl(memberId: string): string | null {
     return this.memberPhotos.get(memberId) ?? null;
   }
@@ -174,7 +191,7 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
    * Get formatted date
    */
   formatDate(date: Date): string {
-    return new Date(date).toLocaleDateString("en-US", {
+    return new Date(date).toLocaleDateString(this.language.currentLang, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -203,6 +220,7 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
     this.editForm = {
       name: this.group.name,
       description: this.group.description || '',
+      currency: this.group.currency,
       budgetLimit: this.group.budgetLimit,
     };
     this.showEditModal = true;
@@ -243,6 +261,7 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
     if (trimmedDescription !== (this.group.description || '')) {
       dto.description = trimmedDescription;
     }
+    if (this.editForm.currency !== this.group.currency) dto.currency = this.editForm.currency;
     if (this.editForm.budgetLimit !== this.group.budgetLimit) {
       dto.budgetLimit = this.editForm.budgetLimit;
     }
@@ -331,6 +350,12 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
       });
   }
 
+  private refreshAfterChange(group: Group) {
+    if (group.memberDetails) this.loadMemberNames(group);
+    else this.groupHttpService.getGroupById(group.id).pipe(takeUntil(this.destroy$))
+      .subscribe({ next: fresh => this.loadMemberNames(fresh), error: () => this.loadMemberNames(group) });
+  }
+
   // Add Member
   openAddMemberModal(): void {
     this.showAddMemberModal = true;
@@ -361,7 +386,7 @@ export class GroupDetailComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (updatedGroup) => {
           this.group = updatedGroup;
-          this.loadMemberNames(updatedGroup);
+          this.refreshAfterChange(updatedGroup);
           this.isProcessing = false;
           this.closeAddMemberModal();
         },

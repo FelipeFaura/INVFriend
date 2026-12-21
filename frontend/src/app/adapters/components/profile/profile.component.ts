@@ -28,7 +28,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
         <a
           routerLink="/dashboard"
           class="profile-page__back-link"
-          aria-label="Go back to dashboard"
+          [attr.aria-label]="'profileBack' | translate"
         >
           {{ 'profileBack' | translate }}
         </a>
@@ -41,7 +41,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
           [formGroup]="profileForm"
           (ngSubmit)="onSubmit()"
           class="profile-form"
-          aria-label="Edit profile form"
+          [attr.aria-label]="'profileTitle' | translate"
         >
           <!-- Success Message -->
           <div
@@ -51,7 +51,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
             aria-live="polite"
           >
             <span class="alert__icon" aria-hidden="true">✓</span>
-            <span class="alert__content">{{ successMessage }}</span>
+            <span class="alert__content">{{ 'profileSaved' | translate }}</span>
           </div>
 
           <!-- Error Message -->
@@ -81,8 +81,8 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
               tabindex="0"
               [attr.aria-label]="
                 previewUrl
-                  ? 'Change profile photo. Current photo displayed.'
-                  : 'Upload profile photo'
+                  ? ('profileChangePhoto' | translate)
+                  : ('profileUploadPhoto' | translate)
               "
               aria-describedby="photo-hint"
             >
@@ -143,7 +143,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
               for="name"
               class="form-group__label form-group__label--required"
             >
-              Display Name
+              {{ 'displayName' | translate }}
             </label>
             <input
               id="name"
@@ -160,7 +160,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
                 profileForm.get('name')?.touched
               "
             />
-            <p id="name-hint" class="form-help">2-50 characters</p>
+            <p id="name-hint" class="form-help">{{ 'nameLength' | translate }}</p>
             <p
               *ngIf="
                 profileForm.get('name')?.hasError('required') &&
@@ -170,7 +170,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
               class="form-error"
               role="alert"
             >
-              Display name is required
+              {{ 'registerNameRequired' | translate }}
             </p>
             <p
               *ngIf="
@@ -181,7 +181,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
               class="form-error"
               role="alert"
             >
-              Name must be at least 2 characters
+              {{ 'registerNameMinLength' | translate }}
             </p>
             <p
               *ngIf="
@@ -192,13 +192,13 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
               class="form-error"
               role="alert"
             >
-              Name cannot exceed 50 characters
+              {{ 'nameMax' | translate }}
             </p>
           </div>
 
           <!-- Email (read-only) -->
           <div class="form-group">
-            <label for="email" class="form-group__label">Email</label>
+            <label for="email" class="form-group__label">{{ 'loginEmailLabel' | translate }}</label>
             <input
               id="email"
               type="email"
@@ -207,7 +207,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
               disabled
               aria-describedby="email-hint"
             />
-            <p id="email-hint" class="form-help">Cannot be changed</p>
+            <p id="email-hint" class="form-help">{{ 'emailFixed' | translate }}</p>
           </div>
 
           <!-- Language preference -->
@@ -220,7 +220,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
 
           <!-- Actions -->
           <div class="profile-form__actions">
-            <a routerLink="/dashboard" class="btn btn--secondary">Cancel</a>
+            <a routerLink="/dashboard" class="btn btn--secondary">{{ 'groupCreateCancel' | translate }}</a>
             <button
               type="submit"
               class="btn btn--primary"
@@ -467,6 +467,7 @@ import { LanguageSelectorComponent } from "../language-selector/language-selecto
         }
 
         &__change-btn {
+          min-height:44px;
           @include button-reset;
           color: $text-link;
           font-size: $font-size-sm;

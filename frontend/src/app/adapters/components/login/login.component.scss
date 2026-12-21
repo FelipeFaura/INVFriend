@@ -103,6 +103,11 @@
 
   // Language selector positioning (top-right)
   &__lang-wrapper {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
     position: absolute;
     top: $space-4;
     right: $space-4;
@@ -113,4 +118,12 @@
 // Alert spacing within auth form
 .auth-page .alert {
   margin-bottom: $space-4;
+}
+
+@media(max-width:500px), (max-height:740px) {
+  .auth-page__mascot { width:64px; align-self:flex-start; margin-bottom:10px; }
+  .auth-page__divider { margin:12px 0; }
+  .auth-page__subtitle, .auth-page__form .form-group { margin-bottom:10px; }
+  .auth-page__link { margin-top:12px; }
+  .auth-page__form { gap:8px; }
 }

@@ -11,6 +11,7 @@ import { RaffleStatus } from "../../domain/models/group.model";
 export interface CreateGroupDTO {
   name: string;
   description?: string;
+  currency?: string;
   budgetLimit: number;
 }
 
@@ -20,6 +21,7 @@ export interface CreateGroupDTO {
 export interface UpdateGroupDTO {
   name?: string;
   description?: string;
+  currency?: string;
   budgetLimit?: number;
 }
 
@@ -49,10 +51,12 @@ export interface GroupResponseDTO {
   description?: string;
   adminId: string;
   members: string[];
+  currency?: string;
   budgetLimit: number;
   raffleStatus: RaffleStatus;
   createdAt: string;
   updatedAt: string;
+  pendingMembers?: string[];
   memberDetails?: MemberDetailDTO[];
 }
 

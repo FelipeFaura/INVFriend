@@ -3,7 +3,7 @@
   <section class="card wish-section">
     <header class="card__header card__header--flex">
       <h3 class="card__title">{{ 'wishListTitle' | translate }}</h3>
-      <button 
+      <button
         class="btn btn--sm btn--primary"
         (click)="openAddWishModal()"
         data-testid="add-wish-btn">
@@ -27,8 +27,8 @@
       </div>
 
       <!-- Empty State -->
-      <div 
-        *ngIf="!isLoading && !error && myWishes.length === 0" 
+      <div
+        *ngIf="!isLoading && !error && myWishes.length === 0"
         class="empty-state empty-state--compact"
         data-testid="empty-state">
         <p class="empty-state__title">{{ 'wishListNoWishes' | translate }}</p>
@@ -36,27 +36,27 @@
       </div>
 
       <!-- Wishes List -->
-      <ul 
-        *ngIf="!isLoading && !error && myWishes.length > 0" 
+      <ul
+        *ngIf="!isLoading && !error && myWishes.length > 0"
         class="wish-list"
         data-testid="my-wishes-list">
-        <li 
-          *ngFor="let wish of myWishes" 
+        <li
+          *ngFor="let wish of myWishes"
           class="wish-item"
           [attr.data-testid]="'wish-' + wish.id">
           <div class="wish-item__header">
             <h4 class="wish-item__title">{{ wish.title }}</h4>
             <div class="wish-item__actions">
-              <button 
-                class="btn btn--icon btn--ghost" 
+              <button
+                class="btn btn--icon btn--ghost"
                 (click)="openEditWishModal(wish)"
                 title="Edit"
                 [attr.aria-label]="'Edit ' + wish.title"
                 data-testid="edit-wish-btn">
                 ✏️
               </button>
-              <button 
-                class="btn btn--icon btn--icon-danger" 
+              <button
+                class="btn btn--icon btn--icon-danger"
                 (click)="confirmDeleteWish(wish)"
                 title="Delete"
                 [attr.aria-label]="'Delete ' + wish.title"
@@ -65,10 +65,10 @@
               </button>
             </div>
           </div>
-          
+
           <div class="wish-item__content">
             <p *ngIf="wish.description" class="wish-item__description">{{ wish.description }}</p>
-            
+
             <div class="wish-item__meta">
               <span *ngIf="wish.priority" class="badge badge--warning" [title]="'Priority: ' + wish.priority">
                 {{ getPriorityLabel(wish.priority) }}
@@ -76,10 +76,10 @@
               <span *ngIf="wish.estimatedPrice" class="badge badge--success">
                 {{ formatPrice(wish.estimatedPrice) }}
               </span>
-              <a 
-                *ngIf="isValidUrl(wish.url)" 
-                [href]="wish.url" 
-                target="_blank" 
+              <a
+                *ngIf="isValidUrl(wish.url)"
+                [href]="wish.url"
+                target="_blank"
                 rel="noopener noreferrer"
                 class="wish-item__link">
                 🔗 View Link
@@ -95,209 +95,207 @@
   <div *ngIf="showAddWishModal" class="modal-backdrop" data-testid="add-wish-modal">
     <div class="modal" role="dialog" aria-labelledby="add-wish-title" aria-modal="true">
       <header class="modal__header">
-        <h3 id="add-wish-title" class="modal__title">Add New Wish</h3>
-        <button 
-          class="modal__close" 
+        <h3 id="add-wish-title" class="modal__title">{{ 'wishListAddWish' | translate }}</h3>
+        <button
+          class="modal__close"
           (click)="closeAddWishModal()"
           aria-label="Close modal">×</button>
       </header>
-      
+
       <div class="modal__body">
         <div *ngIf="actionError" class="alert alert--error" data-testid="modal-error">
           <span class="alert__content">{{ actionError }}</span>
         </div>
-        
+
         <div class="form-group">
-          <label for="add-title" class="form-group__label form-group__label--required">Title</label>
-          <input 
+          <label for="add-title" class="form-group__label form-group__label--required">{{ 'wishName' | translate }}</label>
+          <input
             id="add-title"
             type="text"
             class="form-input"
-            [(ngModel)]="wishForm.title" 
-            placeholder="What do you want?"
+            [(ngModel)]="wishForm.title"
+            [placeholder]="'wishPrompt' | translate"
             maxlength="200"
             data-testid="add-title-input"
           />
         </div>
-        
+
         <div class="form-group">
-          <label for="add-description" class="form-group__label">Description</label>
-          <textarea 
+          <label for="add-description" class="form-group__label">{{ 'groupCreateDescriptionLabel' | translate }}</label>
+          <textarea
             id="add-description"
             class="form-textarea"
-            [(ngModel)]="wishForm.description" 
-            placeholder="Add more details..."
+            [(ngModel)]="wishForm.description"
+            [placeholder]="'wishDetails' | translate"
             rows="3"
             maxlength="1000"
             data-testid="add-description-input"
           ></textarea>
         </div>
-        
+
         <div class="form-group">
-          <label for="add-url" class="form-group__label">Link (URL)</label>
-          <input 
+          <label for="add-url" class="form-group__label">{{ 'wishLink' | translate }}</label>
+          <input
             id="add-url"
             type="url"
             class="form-input"
-            [(ngModel)]="wishForm.url" 
+            [(ngModel)]="wishForm.url"
             placeholder="https://example.com/item"
             data-testid="add-url-input"
           />
         </div>
-        
+
         <div class="form-row">
           <div class="form-group form-group--half">
-            <label for="add-price" class="form-group__label">Estimated Price</label>
-            <input 
+            <label for="add-price" class="form-group__label">{{ 'wishCost' | translate }}</label>
+            <input
               id="add-price"
               type="number"
               class="form-input"
-              [(ngModel)]="wishForm.estimatedPrice" 
+              [(ngModel)]="wishForm.estimatedPrice"
               placeholder="0.00"
               min="0"
               step="0.01"
               data-testid="add-price-input"
             />
           </div>
-          
+
           <div class="form-group form-group--half">
-            <label for="add-priority" class="form-group__label">Priority</label>
-            <select 
+            <label for="add-priority" class="form-group__label">{{ 'wishPriority' | translate }}</label>
+            <select
               id="add-priority"
               class="form-select"
               [(ngModel)]="wishForm.priority"
               data-testid="add-priority-input">
-              <option [ngValue]="undefined">Select...</option>
-              <option [ngValue]="1">1 - Highest</option>
-              <option [ngValue]="2">2 - High</option>
-              <option [ngValue]="3">3 - Medium</option>
-              <option [ngValue]="4">4 - Low</option>
-              <option [ngValue]="5">5 - Lowest</option>
+              <option [ngValue]="undefined">—</option>
+              <option [ngValue]="1">★★★★★</option>
+              <option [ngValue]="2">★★★★☆</option>
+              <option [ngValue]="3">★★★☆☆</option>
+              <option [ngValue]="4">★★☆☆☆</option>
+              <option [ngValue]="5">★☆☆☆☆</option>
             </select>
           </div>
         </div>
       </div>
-      
+
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="closeAddWishModal()"
           [disabled]="isProcessing">
-          Cancel
-        </button>
-        <button 
-          class="btn btn--primary" 
+{{ 'groupCreateCancel' | translate }}        </button>
+        <button
+          class="btn btn--primary"
           (click)="createWish()"
           [disabled]="isProcessing || !wishForm.title.trim()"
           data-testid="submit-add-wish-btn">
           <span *ngIf="isProcessing" class="btn__spinner"></span>
-          {{ isProcessing ? 'Adding...' : 'Add Wish' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'wishListAddWish') | translate }}
         </button>
       </footer>
     </div>
   </div>
 
-  <!-- Edit Wish Modal -->
+  <!-- {{ 'wishEdit' | translate }} Modal -->
   <div *ngIf="showEditWishModal" class="modal-backdrop" data-testid="edit-wish-modal">
     <div class="modal" role="dialog" aria-labelledby="edit-wish-title" aria-modal="true">
       <header class="modal__header">
-        <h3 id="edit-wish-title" class="modal__title">Edit Wish</h3>
-        <button 
-          class="modal__close" 
+        <h3 id="edit-wish-title" class="modal__title">{{ 'wishEdit' | translate }}</h3>
+        <button
+          class="modal__close"
           (click)="closeEditWishModal()"
           aria-label="Close modal">×</button>
       </header>
-      
+
       <div class="modal__body">
         <div *ngIf="actionError" class="alert alert--error" data-testid="edit-modal-error">
           <span class="alert__content">{{ actionError }}</span>
         </div>
-        
+
         <div class="form-group">
-          <label for="edit-title" class="form-group__label form-group__label--required">Title</label>
-          <input 
+          <label for="edit-title" class="form-group__label form-group__label--required">{{ 'wishName' | translate }}</label>
+          <input
             id="edit-title"
             type="text"
             class="form-input"
-            [(ngModel)]="wishForm.title" 
-            placeholder="What do you want?"
+            [(ngModel)]="wishForm.title"
+            [placeholder]="'wishPrompt' | translate"
             maxlength="200"
             data-testid="edit-title-input"
           />
         </div>
-        
+
         <div class="form-group">
-          <label for="edit-description" class="form-group__label">Description</label>
-          <textarea 
+          <label for="edit-description" class="form-group__label">{{ 'groupCreateDescriptionLabel' | translate }}</label>
+          <textarea
             id="edit-description"
             class="form-textarea"
-            [(ngModel)]="wishForm.description" 
-            placeholder="Add more details..."
+            [(ngModel)]="wishForm.description"
+            [placeholder]="'wishDetails' | translate"
             rows="3"
             maxlength="1000"
             data-testid="edit-description-input"
           ></textarea>
         </div>
-        
+
         <div class="form-group">
-          <label for="edit-url" class="form-group__label">Link (URL)</label>
-          <input 
+          <label for="edit-url" class="form-group__label">{{ 'wishLink' | translate }}</label>
+          <input
             id="edit-url"
             type="url"
             class="form-input"
-            [(ngModel)]="wishForm.url" 
+            [(ngModel)]="wishForm.url"
             placeholder="https://example.com/item"
             data-testid="edit-url-input"
           />
         </div>
-        
+
         <div class="form-row">
           <div class="form-group form-group--half">
-            <label for="edit-price" class="form-group__label">Estimated Price</label>
-            <input 
+            <label for="edit-price" class="form-group__label">{{ 'wishCost' | translate }}</label>
+            <input
               id="edit-price"
               type="number"
               class="form-input"
-              [(ngModel)]="wishForm.estimatedPrice" 
+              [(ngModel)]="wishForm.estimatedPrice"
               placeholder="0.00"
               min="0"
               step="0.01"
               data-testid="edit-price-input"
             />
           </div>
-          
+
           <div class="form-group form-group--half">
-            <label for="edit-priority" class="form-group__label">Priority</label>
-            <select 
+            <label for="edit-priority" class="form-group__label">{{ 'wishPriority' | translate }}</label>
+            <select
               id="edit-priority"
               class="form-select"
               [(ngModel)]="wishForm.priority"
               data-testid="edit-priority-input">
-              <option [ngValue]="undefined">Select...</option>
-              <option [ngValue]="1">1 - Highest</option>
-              <option [ngValue]="2">2 - High</option>
-              <option [ngValue]="3">3 - Medium</option>
-              <option [ngValue]="4">4 - Low</option>
-              <option [ngValue]="5">5 - Lowest</option>
+              <option [ngValue]="undefined">—</option>
+              <option [ngValue]="1">★★★★★</option>
+              <option [ngValue]="2">★★★★☆</option>
+              <option [ngValue]="3">★★★☆☆</option>
+              <option [ngValue]="4">★★☆☆☆</option>
+              <option [ngValue]="5">★☆☆☆☆</option>
             </select>
           </div>
         </div>
       </div>
-      
+
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="closeEditWishModal()"
           [disabled]="isProcessing">
-          Cancel
-        </button>
-        <button 
-          class="btn btn--primary" 
+{{ 'groupCreateCancel' | translate }}        </button>
+        <button
+          class="btn btn--primary"
           (click)="updateWish()"
           [disabled]="isProcessing || !wishForm.title.trim()"
           data-testid="submit-edit-wish-btn">
           <span *ngIf="isProcessing" class="btn__spinner"></span>
-          {{ isProcessing ? 'Saving...' : 'Save Changes' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'profileSave') | translate }}
         </button>
       </footer>
     </div>
@@ -307,35 +305,34 @@
   <div *ngIf="showDeleteConfirm" class="modal-backdrop" data-testid="delete-wish-modal">
     <div class="modal modal--sm" role="alertdialog" aria-labelledby="delete-wish-title" aria-describedby="delete-wish-desc" aria-modal="true">
       <header class="modal__header">
-        <h3 id="delete-wish-title" class="modal__title">Delete Wish</h3>
-        <button 
-          class="modal__close" 
+        <h3 id="delete-wish-title" class="modal__title">{{ 'wishDelete' | translate }}</h3>
+        <button
+          class="modal__close"
           (click)="cancelDelete()"
           aria-label="Close modal">×</button>
       </header>
-      
+
       <div class="modal__body">
         <div *ngIf="actionError" class="alert alert--error" data-testid="delete-modal-error">
           <span class="alert__content">{{ actionError }}</span>
         </div>
-        <p id="delete-wish-desc">Are you sure you want to delete "<strong>{{ deletingWish?.title }}</strong>"?</p>
-        <p class="text-danger">This action cannot be undone.</p>
+        <p id="delete-wish-desc">{{ 'wishDeleteAsk' | translate }} "<strong>{{ deletingWish?.title }}</strong>"?</p>
+        <p class="text-danger">{{ 'noUndo' | translate }}</p>
       </div>
-      
+
       <footer class="modal__footer">
-        <button 
-          class="btn btn--secondary" 
+        <button
+          class="btn btn--secondary"
           (click)="cancelDelete()"
           [disabled]="isProcessing">
-          Cancel
-        </button>
-        <button 
-          class="btn btn--danger" 
+{{ 'groupCreateCancel' | translate }}        </button>
+        <button
+          class="btn btn--danger"
           (click)="deleteWish()"
           [disabled]="isProcessing"
           data-testid="confirm-delete-wish-btn">
           <span *ngIf="isProcessing" class="btn__spinner"></span>
-          {{ isProcessing ? 'Deleting...' : 'Delete' }}
+          {{ (isProcessing ? 'dashboardLoading' : 'wishDelete') | translate }}
         </button>
       </footer>
     </div>

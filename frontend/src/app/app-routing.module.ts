@@ -16,6 +16,10 @@ const routes: Routes = [
     redirectTo: "/dashboard",
     pathMatch: "full",
   },
+  {
+    path: "unirse/:code",
+    loadComponent: () => import("./adapters/components/join/join.component").then(m => m.JoinComponent),
+  },
   // Auth routes (no layout)
   {
     path: "login",

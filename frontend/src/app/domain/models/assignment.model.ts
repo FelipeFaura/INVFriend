@@ -34,6 +34,7 @@ export interface MyAssignmentSummary {
   assignmentId: string;
   groupId: string;
   groupName: string;
+  currency?: string;
   budgetLimit: number;
   receiverId: string;
   createdAt: number;

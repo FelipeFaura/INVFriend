@@ -158,7 +158,7 @@
       <!-- Login Link -->
       <p class="auth-page__link">
         {{ 'registerAlreadyHaveAccount' | translate }}
-        <a routerLink="/login">{{ 'registerSignIn' | translate }}</a>
+        <a queryParamsHandling="preserve" routerLink="/login">{{ 'registerSignIn' | translate }}</a>
       </p>
     </div>
   </article>

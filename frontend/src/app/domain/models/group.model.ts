@@ -3,6 +3,8 @@
  * Represents a Secret Santa group in the application
  */
 
+export const currencies = ["EUR", "USD", "GBP", "MXN", "ARS", "COP", "CLP", "PEN"];
+
 export type RaffleStatus = "pending" | "completed";
 
 /**
@@ -14,10 +16,12 @@ export interface Group {
   description?: string;
   adminId: string;
   members: string[];
+  currency?: string;
   budgetLimit: number;
   raffleStatus: RaffleStatus;
   createdAt: Date;
   updatedAt: Date;
+  pendingMembers?: string[];
   memberDetails?: { id: string; name: string; email: string; photoUrl: string | null }[];
 }
 

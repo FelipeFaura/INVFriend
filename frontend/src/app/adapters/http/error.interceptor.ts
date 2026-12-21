@@ -27,7 +27,7 @@ export class ErrorInterceptor implements HttpInterceptor {
   ): Observable<HttpEvent<unknown>> {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (!this.isExcludedAuthEndpoint(request)) {
+        if (!request.url.includes("/invitations/") && !this.isExcludedAuthEndpoint(request)) {
           this.handleError(error);
         }
         return throwError(() => error);

@@ -43,7 +43,7 @@ export class RemoveMemberFromGroupUseCase {
     const updatedGroup = group.removeMember(dto.userId);
 
     // Persist the changes
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
 
     return toResponseDTO(updatedGroup);
   }

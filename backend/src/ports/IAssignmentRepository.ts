@@ -9,6 +9,7 @@ import { Assignment } from "../domain/entities/Assignment";
  * Implements the Repository pattern for data persistence abstraction
  */
 export interface IAssignmentRepository {
+  completeRaffle?(groupId: string, adminId: string, members: readonly string[], date: number, assignments: Assignment[]): Promise<void>;
   /**
    * Creates a new assignment in the database
    * @param assignment - Assignment entity to persist

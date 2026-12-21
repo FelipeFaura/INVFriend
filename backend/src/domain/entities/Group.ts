@@ -39,6 +39,7 @@ export class Group {
     readonly raffleDate: number | null,
     readonly createdAt: number,
     readonly updatedAt: number,
+    readonly currency?: string,
   ) {}
 
   /**
@@ -58,6 +59,7 @@ export class Group {
     adminId: string,
     budgetLimit: number,
     description?: string | null,
+    currency?: string,
   ): Group {
     // Validate name
     const trimmedName = name.trim();
@@ -88,6 +90,7 @@ export class Group {
       null,
       now,
       now,
+      currency,
     );
   }
 
@@ -106,6 +109,7 @@ export class Group {
     createdAt: number,
     updatedAt: number,
     pendingMembers: string[] = [],
+    currency?: string,
   ): Group {
     return new Group(
       id,
@@ -119,6 +123,7 @@ export class Group {
       raffleDate,
       createdAt,
       updatedAt,
+      currency,
     );
   }
 
@@ -135,6 +140,7 @@ export class Group {
     name?: string,
     description?: string | null,
     budgetLimit?: number,
+    currency = this.currency,
   ): Group {
     let newName = this.name;
     if (name !== undefined) {
@@ -173,6 +179,7 @@ export class Group {
       this.raffleDate,
       this.createdAt,
       Date.now(),
+      currency,
     );
   }
 
@@ -206,6 +213,7 @@ export class Group {
       this.raffleDate,
       this.createdAt,
       Date.now(),
+      this.currency,
     );
   }
 
@@ -244,6 +252,7 @@ export class Group {
       this.raffleDate,
       this.createdAt,
       Date.now(),
+      this.currency,
     );
   }
 
@@ -274,6 +283,7 @@ export class Group {
       Date.now(),
       this.createdAt,
       Date.now(),
+      this.currency,
     );
   }
 
@@ -312,6 +322,7 @@ export class Group {
       this.raffleDate,
       this.createdAt,
       Date.now(),
+      this.currency,
     );
   }
 
@@ -322,6 +333,9 @@ export class Group {
    * @throws NotPendingMemberError if user is not in pendingMembers
    */
   acceptInvitation(userId: string): Group {
+    if (this.raffleStatus === "completed") {
+      throw new RaffleAlreadyCompletedError("Raffle has already been completed");
+    }
     if (!this.pendingMembers.includes(userId)) {
       throw new NotPendingMemberError();
     }
@@ -338,6 +352,7 @@ export class Group {
       this.raffleDate,
       this.createdAt,
       Date.now(),
+      this.currency,
     );
   }
 
@@ -364,6 +379,7 @@ export class Group {
       this.raffleDate,
       this.createdAt,
       Date.now(),
+      this.currency,
     );
   }
 

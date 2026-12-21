@@ -1,3 +1,4 @@
+import { returnUrl } from "../../guards/return-url";
 import { Component, OnDestroy } from "@angular/core";
 import {
   FormBuilder,
@@ -86,7 +87,7 @@ export class LoginComponent implements OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.router.navigate(["/"]);
+          this.router.navigateByUrl(returnUrl(this.router), { replaceUrl: true });
         },
         error: (error: AuthError) => {
           this.errorMessage = error.message;
@@ -97,6 +98,12 @@ export class LoginComponent implements OnDestroy {
   /**
    * Handle Google Sign-In button click
    */
+  get restoreFailed() { return this.authService.restoreFailed; }
+
+  retrySession() {
+    window.location.replace(returnUrl(this.router));
+  }
+
   onGoogleSignIn(): void {
     this.isLoading = true;
     this.errorMessage = null;
@@ -109,7 +116,7 @@ export class LoginComponent implements OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.router.navigate(['/']);
+          this.router.navigateByUrl(returnUrl(this.router), { replaceUrl: true });
         },
         error: (error: AuthError) => {
           this.errorMessage = error.message;

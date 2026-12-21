@@ -121,12 +121,15 @@ export class PerformRaffleUseCase {
         ),
     );
 
-    // Store assignments atomically
-    await this.assignmentRepository.createBatch(assignments);
-
-    // Update group status to completed
     const updatedGroup = group.completeRaffle();
-    await this.groupRepository.update(updatedGroup);
+    if (this.assignmentRepository.completeRaffle) {
+      await this.assignmentRepository.completeRaffle(
+        group.id, group.adminId, group.members, updatedGroup.raffleDate!, assignments,
+      );
+    } else {
+      await this.assignmentRepository.createBatch(assignments);
+      await this.groupRepository.update(updatedGroup, group);
+    }
 
     return {
       groupId: dto.groupId,

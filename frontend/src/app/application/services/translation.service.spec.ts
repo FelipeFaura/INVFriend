@@ -15,6 +15,7 @@ describe('TranslationService', () => {
   }
 
   beforeEach(() => {
+    spyOnProperty(navigator, 'languages').and.returnValue(['fr', 'en-GB']);
     getItemSpy = spyOn(Storage.prototype, 'getItem').and.returnValue(null);
     setItemSpy = spyOn(Storage.prototype, 'setItem');
   });

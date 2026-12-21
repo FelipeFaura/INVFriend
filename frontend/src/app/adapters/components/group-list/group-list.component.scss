@@ -121,3 +121,8 @@
     }
   }
 }
+
+.page-header { flex-wrap:wrap; gap:12px; }
+.page-header h1 { margin-right:auto; }
+.join-form { padding:16px; display:grid; gap:12px; margin-bottom:16px; }
+.join-form input { text-transform:uppercase; letter-spacing:.12em; }

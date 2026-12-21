@@ -7,7 +7,7 @@
       (click)="toggleSidebar()"
       [attr.aria-expanded]="sidebarOpen"
       aria-controls="sidebar"
-      aria-label="Toggle navigation menu"
+      [attr.aria-label]="'menuLabel' | translate"
     >
       <span class="hamburger-icon" aria-hidden="true">☰</span>
     </button>
@@ -20,7 +20,7 @@
     class="sidebar"
     [class.open]="sidebarOpen"
     role="navigation"
-    aria-label="Main navigation"
+    [attr.aria-label]="'menuLabel' | translate"
   >
     <div class="sidebar__brand">
       <a

@@ -19,6 +19,7 @@ interface GroupDocument {
   adminId: string;
   members: string[];
   pendingMembers: string[];
+  currency?: string;
   budgetLimit: number;
   raffleStatus: RaffleStatus;
   raffleDate: number | null;
@@ -30,6 +31,8 @@ interface GroupDocument {
  * Firebase Firestore implementation of IGroupRepository
  */
 export class FirebaseGroupRepository implements IGroupRepository {
+  // Keep the read version outside the domain model. Never overwrite a concurrent join.
+  private readonly versions = new WeakMap<Group, FirebaseFirestore.Timestamp>();
   private readonly collection = db.collection(GROUPS_COLLECTION);
 
   /**
@@ -55,7 +58,9 @@ export class FirebaseGroupRepository implements IGroupRepository {
       return null;
     }
 
-    return this.toEntity(doc.id, doc.data() as GroupDocument);
+    const group = this.toEntity(doc.id, doc.data() as GroupDocument);
+    if (doc.updateTime) this.versions.set(group, doc.updateTime);
+    return group;
   }
 
   /**
@@ -103,7 +108,7 @@ export class FirebaseGroupRepository implements IGroupRepository {
   /**
    * Updates an existing group
    */
-  async update(group: Group): Promise<void> {
+  async update(group: Group, previous?: Group): Promise<void> {
     const docRef = this.collection.doc(group.id);
     const doc = await docRef.get();
 
@@ -112,7 +117,9 @@ export class FirebaseGroupRepository implements IGroupRepository {
     }
 
     const data = this.toDocument(group);
-    await docRef.update(data as FirebaseFirestore.UpdateData<GroupDocument>);
+    await docRef.update(data as FirebaseFirestore.UpdateData<GroupDocument>, {
+      lastUpdateTime: (previous && this.versions.get(previous)) || doc.updateTime!,
+    });
   }
 
   /**
@@ -146,6 +153,7 @@ export class FirebaseGroupRepository implements IGroupRepository {
       adminId: group.adminId,
       members: [...group.members],
       pendingMembers: [...group.pendingMembers],
+      ...(group.currency ? { currency: group.currency } : {}),
       budgetLimit: group.budgetLimit,
       raffleStatus: group.raffleStatus,
       raffleDate: group.raffleDate,
@@ -170,6 +178,7 @@ export class FirebaseGroupRepository implements IGroupRepository {
       data.createdAt,
       data.updatedAt,
       data.pendingMembers || [],
+      data.currency,
     );
   }
 }

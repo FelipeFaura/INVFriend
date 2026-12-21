@@ -16,6 +16,15 @@ import { GroupSummary } from "../../../domain/models/group.model";
   styleUrls: ["./group-list.component.scss"],
 })
 export class GroupListComponent implements OnInit, OnDestroy {
+  showJoin = false;
+  code = "";
+  get normalizedCode() { return this.code.toUpperCase().replace(/[\s-]/g, ""); }
+  get validCode() { return /^[A-HJ-NP-Z2-9]{8}$/.test(this.normalizedCode); }
+
+  preview() {
+    if (this.validCode) this.router.navigate(["/unirse", this.normalizedCode]);
+  }
+
   groups: GroupSummary[] = [];
   filteredGroups: GroupSummary[] = [];
   searchTerm = "";

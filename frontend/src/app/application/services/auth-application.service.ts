@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable, of, throwError, from } from "rxjs";
+import { BehaviorSubject, Observable, filter, of, throwError, from } from "rxjs";
 import { tap, catchError, switchMap, map } from "rxjs/operators";
 import { AngularFireAuth } from "@angular/fire/compat/auth";
 import { AngularFirestore } from "@angular/fire/compat/firestore";
@@ -33,13 +33,16 @@ import { StorageService } from "../../adapters/services/storage.service";
   providedIn: "root",
 })
 export class AuthApplicationService {
+  restoreFailed = false;
   private readonly googleProvider = new firebase.auth.GoogleAuthProvider();
-  private readonly authStateSubject = new BehaviorSubject<StoredAuthState>(
-    INITIAL_AUTH_STATE,
+  private readonly authStateSubject = new BehaviorSubject<StoredAuthState | undefined>(
+    undefined,
   );
 
   /** Observable of the current authentication state */
-  readonly authState$ = this.authStateSubject.asObservable();
+  readonly authState$ = this.authStateSubject.asObservable().pipe(
+    filter((state): state is StoredAuthState => state !== undefined),
+  );
 
   /** Observable of the current user (null if not authenticated) */
   readonly currentUser$: Observable<User | null>;
@@ -53,9 +56,26 @@ export class AuthApplicationService {
     this.currentUser$ = this.authState$.pipe(map((state) => state.user));
 
     // Listen to Firebase auth state changes
+    let firstEvent = true;
     this.afAuth.authState.subscribe(async (firebaseUser) => {
+      const restored = firstEvent;
+      firstEvent = false;
       if (firebaseUser) {
-        const token = await firebaseUser.getIdToken();
+        let token: string;
+        try {
+          token = await firebaseUser.getIdToken();
+        } catch {
+          this.restoreFailed = true;
+          this.updateAuthState(INITIAL_AUTH_STATE);
+          return;
+        }
+        if (firebaseUser !== await this.afAuth.currentUser) return;
+        if (restored && firebaseUser.photoURL) {
+          // Existing accounts may predate the public profile photo field.
+          void this.ensureUserInFirestore(firebaseUser).catch(() => {
+            console.warn("Profile sync deferred until the next sign-in");
+          });
+        }
         const user = this.mapFirebaseUser(firebaseUser);
         this.updateAuthState({
           user,
@@ -73,21 +93,21 @@ export class AuthApplicationService {
    * Check if user is currently authenticated
    */
   get isAuthenticated(): boolean {
-    return !!this.authStateSubject.value.accessToken;
+    return !!(this.authStateSubject.value ?? INITIAL_AUTH_STATE).accessToken;
   }
 
   /**
    * Get current access token
    */
   get accessToken(): string | null {
-    return this.authStateSubject.value.accessToken;
+    return (this.authStateSubject.value ?? INITIAL_AUTH_STATE).accessToken;
   }
 
   /**
    * Get current user
    */
   get currentUser(): User | null {
-    return this.authStateSubject.value.user;
+    return (this.authStateSubject.value ?? INITIAL_AUTH_STATE).user;
   }
 
   /**
@@ -202,6 +222,15 @@ export class AuthApplicationService {
       .get()
       .toPromise();
 
+    if (userDoc?.exists && user.photoURL && userDoc.get("photoUrl") === undefined) {
+      // Preserve custom photos and explicit removals (null).
+      await userDoc.ref.firestore.runTransaction(async tx => {
+        const profile = await tx.get(userDoc.ref);
+        if (profile.exists && profile.get("photoUrl") === undefined) {
+          tx.update(userDoc.ref, { photoUrl: user.photoURL });
+        }
+      });
+    }
     if (!userDoc?.exists) {
       await this.firestore
         .collection("users")
@@ -210,6 +239,7 @@ export class AuthApplicationService {
           {
             id: user.uid,
             email: user.email,
+            photoUrl: user.photoURL || null,
             name: user.displayName || user.email?.split("@")[0] || "User",
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -246,7 +276,7 @@ export class AuthApplicationService {
         return from(user.getIdToken(true));
       }),
       tap((token) => {
-        const state = this.authStateSubject.value;
+        const state = (this.authStateSubject.value ?? INITIAL_AUTH_STATE);
         this.updateAuthState({
           ...state,
           accessToken: token,
@@ -317,7 +347,11 @@ export class AuthApplicationService {
 
     const ext = file.name.split(".").pop() || "jpg";
     const path = `users/${userId}/profile.${ext}`;
-    return this.storageService.uploadFile(file, path);
+    return this.storageService.uploadFile(file, path).pipe(map(url => {
+      const photo = new URL(url);
+      photo.searchParams.set("v", String(Date.now()));
+      return photo.href;
+    }));
   }
 
   /**
@@ -355,7 +389,7 @@ export class AuthApplicationService {
         const updatedUser = this.mapFirebaseUser(user);
         // Update local state
         this.updateAuthState({
-          ...this.authStateSubject.value,
+          ...(this.authStateSubject.value ?? INITIAL_AUTH_STATE),
           user: updatedUser,
         });
         return updatedUser;
@@ -384,6 +418,7 @@ export class AuthApplicationService {
    * Update auth state
    */
   private updateAuthState(state: StoredAuthState): void {
+    if (state.user) this.restoreFailed = false;
     this.authStateSubject.next(state);
   }
 

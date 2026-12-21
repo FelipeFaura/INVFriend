@@ -20,6 +20,6 @@ export class RejectInvitationUseCase {
     if (!group) throw new GroupNotFoundError(groupId);
 
     const updatedGroup = group.rejectInvitation(userId);
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
   }
 }

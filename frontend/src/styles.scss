@@ -21,3 +21,9 @@
 
 // 5. Utility Classes (optional, if created)
 // @use 'styles/utilities';
+
+@media (max-width: 768px), (pointer: coarse) {
+  button.btn, .group-detail-page button, .modal button { min-height:44px; min-width:44px; }
+  .modal { max-height:90dvh; }
+  .modal__footer { flex-wrap:wrap; }
+}

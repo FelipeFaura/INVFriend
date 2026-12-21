@@ -58,6 +58,7 @@ describe("GroupListComponent", () => {
   };
 
   beforeEach(async () => {
+    spyOnProperty(navigator, "languages").and.returnValue(["en-US"]);
     mockGroupService = jasmine.createSpyObj("GroupHttpService", [
       "getGroups",
       "acceptInvitation",
@@ -155,7 +156,7 @@ describe("GroupListComponent", () => {
       const secondCard = fixture.nativeElement.querySelector(
         '[data-testid="group-card-group-2"]',
       );
-      expect(secondCard.textContent).toContain("Completed");
+      expect(secondCard.textContent).toContain("Raffle Complete");
     });
 
     it("should display singular member for count of 1", () => {

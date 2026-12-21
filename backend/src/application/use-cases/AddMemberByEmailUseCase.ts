@@ -55,7 +55,7 @@ export class AddMemberByEmailUseCase {
     const updatedGroup = group.addPendingMember(user.id);
 
     // Persist the changes
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
 
     return toResponseDTO(updatedGroup);
   }

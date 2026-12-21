@@ -2,6 +2,7 @@
  * Groups Module
  * Feature module for group management functionality
  */
+import { ShareInviteComponent } from "./adapters/components/share-invite/share-invite.component";
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule, Routes } from "@angular/router";
@@ -37,6 +38,7 @@ const routes: Routes = [
   ],
   imports: [
     CommonModule,
+    ShareInviteComponent,
     FormsModule,
     ReactiveFormsModule,
     RouterModule.forChild(routes),

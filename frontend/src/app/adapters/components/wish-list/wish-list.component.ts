@@ -335,7 +335,7 @@ export class WishListComponent implements OnInit, OnDestroy {
    */
   formatPrice(price?: number): string {
     if (price === undefined || price === null) return "";
-    return `$${price.toFixed(2)}`;
+    return [price.toFixed(2), this.group?.currency].filter(Boolean).join(" ");
   }
 
   /**

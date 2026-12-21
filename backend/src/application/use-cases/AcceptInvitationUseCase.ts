@@ -23,7 +23,7 @@ export class AcceptInvitationUseCase {
     if (!group) throw new GroupNotFoundError(groupId);
 
     const updatedGroup = group.acceptInvitation(userId);
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
 
     return toResponseDTO(updatedGroup);
   }

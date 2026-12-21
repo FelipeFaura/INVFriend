@@ -1,3 +1,4 @@
+import { currencies } from "../../../domain/models/group.model";
 /**
  * Group Create Component
  * Form to create new Secret Santa groups
@@ -22,6 +23,8 @@ export class GroupCreateComponent implements OnInit, OnDestroy {
   error: string | null = null;
 
   private destroy$ = new Subject<void>();
+
+  readonly currencies = currencies;
 
   constructor(
     private fb: FormBuilder,
@@ -52,6 +55,7 @@ export class GroupCreateComponent implements OnInit, OnDestroy {
         ],
       ],
       description: ["", [Validators.maxLength(500)]],
+      currency: ["EUR", Validators.required],
       budgetLimit: [null, [Validators.required, Validators.min(0.01)]],
     });
   }
@@ -87,6 +91,7 @@ export class GroupCreateComponent implements OnInit, OnDestroy {
     const dto: CreateGroupDTO = {
       name: this.form.value.name.trim(),
       description: this.form.value.description?.trim() || undefined,
+      currency: this.form.value.currency,
       budgetLimit: Number(this.form.value.budgetLimit),
     };
 

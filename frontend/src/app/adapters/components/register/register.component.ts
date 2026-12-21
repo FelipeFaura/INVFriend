@@ -1,3 +1,4 @@
+import { returnUrl } from "../../guards/return-url";
 import { Component, OnDestroy } from "@angular/core";
 import {
   FormBuilder,
@@ -123,7 +124,7 @@ export class RegisterComponent implements OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.router.navigate(["/"]);
+          this.router.navigateByUrl(returnUrl(this.router), { replaceUrl: true });
         },
         error: (error: AuthError) => {
           this.errorMessage = error.message;
@@ -146,7 +147,7 @@ export class RegisterComponent implements OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.router.navigate(['/']);
+          this.router.navigateByUrl(returnUrl(this.router), { replaceUrl: true });
         },
         error: (error: AuthError) => {
           this.errorMessage = error.message;

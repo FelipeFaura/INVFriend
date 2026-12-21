@@ -373,8 +373,9 @@ describe("WishListComponent", () => {
     });
 
     it("should format price correctly", () => {
-      expect(component.formatPrice(100)).toBe("$100.00");
-      expect(component.formatPrice(49.5)).toBe("$49.50");
+      component.group = { ...mockGroup, currency: "EUR" };
+      expect(component.formatPrice(100)).toBe("100.00 EUR");
+      expect(component.formatPrice(49.5)).toBe("49.50 EUR");
       expect(component.formatPrice(undefined)).toBe("");
     });
 

@@ -49,10 +49,11 @@ export class UpdateGroupUseCase {
       dto.name,
       dto.description,
       dto.budgetLimit,
+      dto.currency,
     );
 
     // Persist the changes
-    await this.groupRepository.update(updatedGroup);
+    await this.groupRepository.update(updatedGroup, group);
 
     return toResponseDTO(updatedGroup);
   }

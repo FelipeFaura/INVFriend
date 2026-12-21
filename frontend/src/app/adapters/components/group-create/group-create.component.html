@@ -2,11 +2,11 @@
   <article class="card group-create-card">
     <!-- Header -->
     <header class="card__header">
-      <button 
+      <button
         type="button"
-        class="btn btn--ghost btn--back" 
+        class="btn btn--ghost btn--back"
         (click)="onCancel()"
-        aria-label="Go back to groups list"
+        [attr.aria-label]="'groupDetailBack' | translate"
         data-testid="back-btn">
         ← {{ 'groupCreateBack' | translate }}
       </button>
@@ -15,9 +15,9 @@
 
     <div class="card__body">
       <!-- Error Message -->
-      <div 
-        *ngIf="error" 
-        class="alert alert--error" 
+      <div
+        *ngIf="error"
+        class="alert alert--error"
         role="alert"
         data-testid="error-message">
         <span class="alert__content">{{ error }}</span>
@@ -36,7 +36,7 @@
             formControlName="name"
             class="form-input"
             [class.form-input--error]="isInvalid('name')"
-            placeholder="e.g., Family Secret Santa"
+            [placeholder]="'groupExample' | translate"
             aria-describedby="name-errors"
             data-testid="name-input"
           />
@@ -63,7 +63,7 @@
             formControlName="description"
             class="form-textarea form-textarea--sm"
             [class.form-textarea--error]="isInvalid('description')"
-            placeholder="Add a description for your group..."
+            [placeholder]="'groupDescriptionHint' | translate"
             rows="3"
             aria-describedby="description-hint description-errors"
             data-testid="description-input"
@@ -80,6 +80,12 @@
           </div>
         </div>
 
+        <div class="form-group">
+          <label for="currency" class="form-group__label">{{ 'currencyLabel' | translate }}</label>
+          <select class="form-input" id="currency" formControlName="currency">
+            @for (currency of currencies; track currency) { <option [value]="currency">{{ currency }}</option> }
+          </select>
+        </div>
         <!-- Budget Limit -->
         <div class="form-group">
           <label for="budgetLimit" class="form-group__label form-group__label--required">

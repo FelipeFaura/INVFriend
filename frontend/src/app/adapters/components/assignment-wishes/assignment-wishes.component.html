@@ -2,13 +2,13 @@
 <div class="assignment-wishes-container">
   <!-- Back Navigation -->
   <a class="btn btn--ghost btn--sm back-link" [routerLink]="['/groups', groupId]">
-    ← Back to Group
+    ← {{ 'backGroup' | translate }}
   </a>
 
   <!-- Loading State -->
   <div *ngIf="state === 'loading'" class="loading-container">
     <div class="spinner spinner--lg spinner--primary"></div>
-    <p class="loading-container__text">Loading wish list...</p>
+    <p class="loading-container__text">{{ 'wishListLoading' | translate }}</p>
   </div>
 
   <!-- Error State -->
@@ -18,7 +18,7 @@
         <span class="error-content__icon" aria-hidden="true">❌</span>
         <p class="error-content__message">{{ errorMessage }}</p>
         <button type="button" class="btn btn--secondary" (click)="retry()">
-          Try Again
+          {{ 'groupListTryAgain' | translate }}
         </button>
       </div>
     </div>
@@ -29,7 +29,7 @@
     <!-- Profile Header -->
     <section class="card profile-header">
       <div class="card__body">
-        <p class="profile-header__label">Gift Ideas for:</p>
+        <p class="profile-header__label">{{ 'giftIdeas' | translate }}</p>
         <div class="profile-header__info">
           <img
             *ngIf="receiverProfile?.photoUrl"
@@ -46,7 +46,7 @@
           <h2 class="profile-header__name">{{ receiverProfile?.name }}</h2>
         </div>
         <span *ngIf="group?.budgetLimit" class="profile-header__budget">
-          Budget: ${{ group!.budgetLimit }}
+          {{ 'dashboardBudget' | translate }}: {{ group!.budgetLimit }} {{ group!.currency }}
         </span>
       </div>
     </section>
@@ -54,7 +54,7 @@
     <!-- Wishes List -->
     <section class="card wish-section wish-section--assigned">
       <header class="card__header">
-        <h3 class="card__title">🎁 Wish List</h3>
+        <h3 class="card__title">{{ 'theirWishes' | translate }}</h3>
       </header>
 
       <div class="card__body">
@@ -63,10 +63,9 @@
           *ngIf="wishes.length === 0"
           class="empty-state empty-state--compact"
         >
-          <p class="empty-state__title">No wishes yet</p>
+          <p class="empty-state__title">{{ 'wishListNoWishes' | translate }}</p>
           <p class="empty-state__description">
-            Your recipient hasn't added any wishes yet. Check back later or get
-            creative with your gift!
+            {{ 'noGifts' | translate }}
           </p>
         </div>
 

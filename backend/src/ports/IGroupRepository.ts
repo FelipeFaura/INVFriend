@@ -43,7 +43,7 @@ export interface IGroupRepository {
    * @param group - Group entity with updated data
    * @throws GroupNotFoundError if group doesn't exist
    */
-  update(group: Group): Promise<void>;
+  update(group: Group, previous?: Group): Promise<void>;
 
   /**
    * Deletes a group by its identifier
