@@ -2,6 +2,7 @@
  * Firebase Wish Repository Tests
  * Following the same pattern as FirebaseGroupRepository tests
  */
+import { expect } from "@jest/globals";
 import { FirebaseWishRepository } from "../FirebaseWishRepository";
 import { Wish } from "../../../domain/entities/Wish";
 
@@ -62,6 +63,36 @@ describe("FirebaseWishRepository", () => {
     });
 
     repository = new FirebaseWishRepository();
+  });
+
+  it("writes title-only wishes without undefined values and preserves zero prices", async () => {
+    const wish = Wish.create({
+      id: "wish-123",
+      groupId: "group-456",
+      userId: "user-789",
+      title: "Book",
+      description: undefined,
+      url: undefined,
+      estimatedPrice: undefined,
+      priority: undefined,
+    });
+
+    await repository.save(wish);
+    expect(mockDocRef.set.mock.calls[0][0]).toStrictEqual({
+      id: wish.id,
+      groupId: wish.groupId,
+      userId: wish.userId,
+      title: "Book",
+      createdAt: expect.any(Number),
+      updatedAt: expect.any(Number),
+    });
+
+    await repository.update(wish.update({ estimatedPrice: 0 }));
+    expect(mockDocRef.update.mock.calls[0][0]).toStrictEqual({
+      title: "Book",
+      estimatedPrice: 0,
+      updatedAt: expect.any(Number),
+    });
   });
 
   describe("save", () => {

@@ -15,14 +15,25 @@ const WISHES_COLLECTION = "wishes";
 export class FirebaseWishRepository implements IWishRepository {
   private readonly collection = db.collection(WISHES_COLLECTION);
 
-  async save(wish: Wish): Promise<void> {
-    const wishData = wish.toObject();
-    const docRef = this.collection.doc(wish.id);
+  // Firestore rejects undefined. Omit only absent fields, preserving zero prices.
+  private editableFields(wish: Wish) {
+    return {
+      title: wish.title,
+      ...(wish.description !== undefined && { description: wish.description }),
+      ...(wish.url !== undefined && { url: wish.url }),
+      ...(wish.estimatedPrice !== undefined && { estimatedPrice: wish.estimatedPrice }),
+      ...(wish.priority !== undefined && { priority: wish.priority }),
+      updatedAt: wish.updatedAt.getTime(),
+    };
+  }
 
-    await docRef.set({
-      ...wishData,
-      createdAt: wishData.createdAt.getTime(),
-      updatedAt: wishData.updatedAt.getTime(),
+  async save(wish: Wish): Promise<void> {
+    await this.collection.doc(wish.id).set({
+      id: wish.id,
+      groupId: wish.groupId,
+      userId: wish.userId,
+      createdAt: wish.createdAt.getTime(),
+      ...this.editableFields(wish),
     });
   }
 
@@ -55,17 +66,7 @@ export class FirebaseWishRepository implements IWishRepository {
   }
 
   async update(wish: Wish): Promise<void> {
-    const wishData = wish.toObject();
-    const docRef = this.collection.doc(wish.id);
-
-    await docRef.update({
-      title: wishData.title,
-      description: wishData.description,
-      url: wishData.url,
-      estimatedPrice: wishData.estimatedPrice,
-      priority: wishData.priority,
-      updatedAt: wishData.updatedAt.getTime(),
-    });
+    await this.collection.doc(wish.id).update(this.editableFields(wish));
   }
 
   async delete(id: string): Promise<void> {
